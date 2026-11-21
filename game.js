@@ -6,6 +6,7 @@ import { loadControls, saveControls, effectiveKeys, keyLabel, assignPads, bindin
 import { createOptions } from './opcoes.js'
 import { fase2 } from './fase2.js?v=3'
 import { fase21 } from './fase21.js?v=2'
+import { fase3 } from './fase3.js?v=4'
 import { createMidiPlayer } from './midiplayer.js'
 
 // Troca de fase SEM recarregar a página (recarregar tira o navegador da tela cheia): a instância atual é encerrada
@@ -111,13 +112,13 @@ const fallDuration = .68
 const faseParam = new URLSearchParams(location.search).get('fase')
 // 1 = Cidade dos Boletos; 2 = Av. T-9; 2.1 = em cima da Carreta Furação em movimento (usa a arte e a música da Fase 2)
 const onTruck = faseParam === '2.1'
-const stage = faseParam === '2' || onTruck ? 2 : 1
-const stageData = onTruck ? fase21 : fase2
+const stage = faseParam === '3' ? 3 : faseParam === '2' || onTruck ? 2 : 1
+const stageData = stage === 3 ? fase3 : onTruck ? fase21 : fase2
 // Altura do chão onde o Edu nasce, os inimigos patrulham e o chefe fica (a Fase 2 pisa mais baixo, no asfalto)
-const groundY = stage === 2 ? stageData.groundY : 224
+const groundY = stage === 1 ? 224 : stageData.groundY
 // Impulso do pulo. A Fase 2 pula mais alto para alcançar o teto dos carros (~68 acima do chão: 360 sobe ~82; 315 sobe ~62).
 // Na Fase 2.1 o pulo do Edu é igual ao dos soldados (292, sobe ~54): ele sobe os andares da carreta como eles.
-const jumpSpeed = onTruck ? 292 : stage === 2 ? 360 : 315
+const jumpSpeed = onTruck ? 292 : stage === 2 ? 360 : stage === 3 ? 330 : 315
 // Fase em três setores: Cidade dos Boletos, Viadutos da Pensão e Distrito dos Juros
 const platforms = [
   // Setor 1 · A Cidade dos Boletos
@@ -144,12 +145,12 @@ const movers = [
   { x: 5955, y: 186, w: 56, ax: 90, ay: 0, period: 3.2, phase: Math.PI }
 ]
 const checkpoints = [1150, 3300, 5500]
-const goal = 6870
+const goal = stage === 3 ? fase3.goal : 6870
 // Fase 2: depois que o chefe cai o Edu ainda anda um bom trecho (a rua continua) antes de as caminhonetes fecharem a pista e a Carreta chegar
 const convoyWalk = stage === 2 && !onTruck ? 330 : 0
 const finishX = goal + convoyWalk   // onde o final da fase dispara
 const walkEnd = end + convoyWalk     // até onde o Edu e a câmera vão
-const bossArena = 6460
+const bossArena = stage === 3 ? fase3.bossArena : 6460
 const zones = [
   [2116, 'SETOR 2 · VIADUTOS DA PENSÃO'],
   [4620, 'SETOR 3 · DISTRITO DOS JUROS']
@@ -185,7 +186,7 @@ const enemySpawns = [
   E(6200,6090,6420), H(6260), P(6350,6100,6440)
 ]
 // Fase 2: troca o traçado acima pelo de fase2.js (mesmo formato, mesma arena do chefe)
-if (stage === 2) {
+if (stage === 2 || stage === 3) {
   for (const [target, source] of [[platforms, stageData.platforms], [movers, stageData.movers], [checkpoints, stageData.checkpoints],
     [zones, stageData.zones], [pickupSpots, stageData.pickupSpots], [powerUpSpots, stageData.powerUpSpots], [enemySpawns, stageData.enemySpawns]])
     target.splice(0, target.length, ...source)
@@ -554,7 +555,7 @@ if (!devTools) {
   document.querySelector('#dev-test-boss').onclick = () => { if (mode === 'play') document.querySelector('#test-boss').click() }
   document.querySelector('#test-boss').onclick = () => { if (onTruck) { announce('A Fase 2.1 não tem boss', 1.6); return } startBossTest(); resumeGame() }
   // "Fase" + "Ir para" (início, boss, final): vale para a tela inicial e para o painel do modo celular
-  const alvos = { '1': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)']], '2': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase → 2.1']], '2.1': [['', 'Início da fase'], ['fim', 'Final da Fase 2.1']] }
+  const alvos = { '1': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)']], '2': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase → 2.1']], '2.1': [['', 'Início da fase'], ['fim', 'Final da Fase 2.1 → 3']], '3': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase']] }
   const faseAtual = onTruck ? '2.1' : String(stage)
   for (const root of document.querySelectorAll('.title-links, .dev-pick')) {
     const fase = root.querySelector('.t-fase'), alvo = root.querySelector('.t-alvo'), jog = root.querySelector('.t-jog')
@@ -933,7 +934,7 @@ const ending = {
 // Fim das fases 1 e 2: depois de uma pausa, "ESTÁGIO CONCLUÍDO" e a tela fecha em cacos de vidro; então abre a fase seguinte
 // (1 -> 2 -> 2.1), que começa na tela inicial. A recarga da página mantém o resto da URL (?debug etc.).
 let outSeq = null
-const nextStage = { '1': '2', '2': '2.1' }
+const nextStage = { '1': '2', '2': '2.1', '2.1': '3', '3': null }
 const stageOut = { pause: 1.4, bannerAt: 2.7, wipeEnd: 2.75 }
 function updateStageOut(dt) {
   const s = outSeq
@@ -943,7 +944,8 @@ function updateStageOut(dt) {
   else if (s.banner && !s.wiped && s.t >= stageOut.bannerAt) { s.wiped = true; gameFx.startWipe() }
   else if (s.wiped && gameFx.wipeTime >= stageOut.wipeEnd) {
     outSeq = null
-    goToStage(nextStage[onTruck ? '2.1' : String(stage)])   // sem recarregar: a tela cheia continua
+    const next = nextStage[onTruck ? '2.1' : String(stage)]
+    goToStage(next, { autostart: next !== null })   // a Fase 3 encerra a sequência e volta à abertura
   }
 }
 // Fim da Fase 2: o Edu chega e o controle trava. Três caminhonetes fecham a rua em três faixas do asfalto (de trás para a frente),
@@ -1247,7 +1249,7 @@ select('#exit-menu').onclick = () => goToStage(null, { autostart: false })
 // Botão de teste do menu: dispara o final da fase em que o Edu está (1 → 2, 2 → 2.1 ou o final da 2.1), no ponto onde ele está
 if (select('#test-end')) {
   const testEnd = select('#test-end')
-  testEnd.textContent = onTruck ? 'Teste: final da Fase 2.1' : stage === 2 ? 'Teste: final da Fase 2 → 2.1' : 'Teste: final da Fase 1 → 2'
+  testEnd.textContent = onTruck ? 'Teste: final da Fase 2.1' : stage === 2 ? 'Teste: final da Fase 2 → 2.1' : stage === 3 ? 'Teste: final da Fase 3' : 'Teste: final da Fase 1 → 2'
   testEnd.onclick = () => {
     if (finish || convoy || endSeq || outSeq || players.every((p) => p.lives === 0)) return
     resumeGame()
@@ -3223,6 +3225,20 @@ function terrain(x,y,w,scroll) {
   const left = x - scroll
   if (left + w < 0 || left > width) return
   const depth = y > groundY - 36 ? height - y + 4 : 16   // perto do chão vira bloco até o fim da tela
+  if (stage === 3) {
+    fill(ctx,'#17231e',left,y,w,depth)
+    fill(ctx,'#9ba568',left,y,w,2)
+    fill(ctx,'#536b42',left,y+2,w,4)
+    for (let col=0; col<w; col+=12) {
+      const px=left+col, detail=noise(x+col,y), segment=Math.min(w-col,12)
+      if (px < -12 || px > width) continue
+      fill(ctx,detail>.48?'#354936':'#293b31',px,y+7,segment-1,6)
+      if (detail>.32) fill(ctx,'#758254',px+2,y+5,2,1)
+      if (depth>20 && detail>.63) fill(ctx,'#0c1817',px,y+22,segment-2,12)
+      if (detail<.16) fill(ctx,'#a7aa63',px+6,y+9,2,1)
+    }
+    return
+  }
   fill(ctx,'#292039',left,y,w,depth)
   fill(ctx,'#e4afb2',left,y,w,3)
   fill(ctx,'#8f707c',left,y+3,w,4)
@@ -3529,6 +3545,16 @@ function drawMover(m,scroll) {
   const left = Math.round(m.cx-scroll)
   const top = Math.round(m.cy)
   if (left + m.w < 0 || left > width) return
+  if (stage === 3) {
+    fill(ctx,'#241c22',left,top,m.w,11)
+    fill(ctx,'#966448',left,top,m.w,3)
+    fill(ctx,'#c18a59',left+2,top+1,m.w-4,1)
+    fill(ctx,'#563d35',left,top+4,m.w,5)
+    for (let plank=8;plank<m.w;plank+=12) fill(ctx,'#291f23',left+plank,top+3,2,7)
+    fill(ctx,'#273a32',left+4,top+11,3,5)
+    fill(ctx,'#273a32',left+m.w-7,top+11,3,5)
+    return
+  }
   fill(ctx,'#292039',left,top,m.w,10)
   fill(ctx,'#e4afb2',left,top,m.w,3)
   fill(ctx,'#8f707c',left,top+3,m.w,2)
@@ -3777,6 +3803,128 @@ function drawStage2Background() {
   if (onTruck) drawTruckWheels()
   if (convoy) drawConvoy()
 }
+// As artes do Areião são mantidas inteiras; as bordas são mescladas em memória para formar faixas contínuas.
+const phase3LayerCache = new WeakMap()
+const phase3LayerPartsCache = new WeakMap()
+function phase3LayerImage(image, mode='tile') {
+  const cached=phase3LayerCache.get(image)
+  if(cached?.[mode]) return cached[mode]
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width; canvas.height=image.height
+  const layerCtx=canvas.getContext('2d',{willReadFrequently:true})
+  layerCtx.drawImage(image,0,0)
+  const pixels=layerCtx.getImageData(0,0,canvas.width,canvas.height)
+  const original=new Uint8ClampedArray(pixels.data)
+  if(mode==='tile'){
+    const seam=Math.min(72,Math.floor(canvas.width/12))
+    for(let y=0;y<canvas.height;y++) for(let d=0;d<seam;d++){
+      const left=(y*canvas.width+d)*4, right=(y*canvas.width+canvas.width-1-d)*4, t=d/(seam-1)
+      for(let c=0;c<4;c++){
+        const edge=(original[left+c]+original[right+c])*.5
+        pixels.data[left+c]=edge*(1-t)+original[left+c]*t
+        pixels.data[right+c]=edge*(1-t)+original[right+c]*t
+      }
+    }
+  }else{
+    const fade=Math.min(72,Math.floor(canvas.width/12))
+    for(let x=0;x<fade;x++){
+      const alpha=Math.min(1,x/(fade-1),(canvas.width-1-x)/(fade-1))
+      for(let y=0;y<canvas.height;y++){
+        pixels.data[(y*canvas.width+x)*4+3]=Math.round(original[(y*canvas.width+x)*4+3]*alpha)
+        const right=(y*canvas.width+canvas.width-1-x)*4+3
+        pixels.data[right]=Math.round(original[right]*alpha)
+      }
+    }
+  }
+  layerCtx.putImageData(pixels,0,0)
+  const entries=cached||{}
+  entries[mode]=canvas
+  phase3LayerCache.set(image,entries)
+  return canvas
+}
+function phase3LayerParts(image, splitY) {
+  const cached=phase3LayerPartsCache.get(image)
+  if(cached?.splitY===splitY) return cached
+  const source=phase3LayerImage(image)
+  const upper=document.createElement('canvas'), sidewalk=document.createElement('canvas')
+  upper.width=sidewalk.width=image.width
+  upper.height=splitY; sidewalk.height=image.height-splitY
+  upper.getContext('2d').drawImage(source,0,0,image.width,splitY,0,0,image.width,splitY)
+  sidewalk.getContext('2d').drawImage(source,0,splitY,image.width,image.height-splitY,0,0,image.width,image.height-splitY)
+  const parts={splitY,upper,sidewalk}
+  phase3LayerPartsCache.set(image,parts)
+  return parts
+}
+// Fase 3.1 · três planos contínuos: cidade, árvores completas, cerca e calçada.
+function drawStage3Background() {
+  fill(ctx,'#17102b',0,0,width,height)
+  // Usa o fundo fornecido por inteiro; as camadas do parque continuam à frente.
+  const img=sprites.areiaoSky, layerW=height*2.875, layerH=layerW*img.height/img.width
+  // A faixa se repete para o céu nunca acabar (a fase é mais longa que ela); a cópia vizinha é espelhada, assim a emenda não aparece.
+  const offset=camera*.082
+  for(let i=Math.floor(offset/layerW), x=i*layerW-offset; x<width; i++, x+=layerW){
+    const left=Math.round(x), w=Math.round(x+layerW)-left+1
+    if(i%2===0) ctx.drawImage(img,left,0,w,layerH)
+    else {
+      ctx.save()
+      ctx.translate(left+w,0)
+      ctx.scale(-1,1)
+      ctx.drawImage(img,0,0,w,layerH)
+      ctx.restore()
+    }
+  }
+}
+function drawStage3Middle() {
+  // A faixa inteira, sem crop: preserva inclusive o topo das árvores.
+  const img=phase3LayerImage(sprites.areiaoMiddle), layerH=240, tileW=layerH*img.width/img.height
+  const offset=((camera*.28)%tileW+tileW)%tileW
+  for(let x=-offset;x<width;x+=tileW) ctx.drawImage(img,Math.round(x),30,tileW,layerH)
+}
+function drawStage3Foreground() {
+  const source=sprites.areiaoFront, layerH=260, tileW=layerH*source.width/source.height
+  const {upper}=phase3LayerParts(source,625), upperH=layerH*upper.height/source.height
+  const offset=((camera*.82)%tileW+tileW)%tileW
+  // Árvores e grade mantêm o parallax frontal; a calçada é desenhada separadamente na velocidade do mundo.
+  for(let x=-offset;x<width;x+=tileW)
+    ctx.drawImage(upper,Math.round(x),10,tileW,upperH)
+  // A entrada fica no trecho final da fase, com o portão no lado direito da arte; a calçada contínua segue por baixo.
+  const gate=phase3LayerImage(sprites.areiaoGate,'landmark')
+  const gateTileW=layerH*gate.width/gate.height
+  const gateCenter=gateTileW*.77
+  // Compensa o parallax na arena para o centro do portão ficar atrás do chefe durante o confronto.
+  const gateWorldX=boss.x-(bossArena-walkLead())*.18-gateCenter
+  ctx.drawImage(gate,Math.round(gateWorldX-camera*.82),10,gateTileW,layerH)
+}
+function drawStage3Sidewalk() {
+  const source=sprites.areiaoFront, layerH=260, tileW=layerH*source.width/source.height
+  const {sidewalk}=phase3LayerParts(source,625)
+  const sidewalkH=layerH*sidewalk.height/source.height
+  const sidewalkY=10+layerH*625/source.height
+  const offset=((camera%tileW)+tileW)%tileW
+  for(let x=-offset;x<width;x+=tileW)
+    ctx.drawImage(sidewalk,Math.round(x),sidewalkY,tileW,sidewalkH)
+}
+// Picapes reaproveitadas da sequência final da Fase 2.1, no primeiro plano abaixo da calçada.
+// Elas passam por cima dos personagens no desenho, deixando claro que eles seguem atrás dos carros.
+function drawStage3Cars() {
+  const baseY = groundY + 27
+  const carScale = 1.32
+  for (const { sheet, x, flip } of fase3.parkedCars) {
+    const img = sprites[sheet]
+    const sourceW = img.width / pixelScale, w = sourceW * carScale, h = img.height / pixelScale * carScale
+    const left = Math.round(x - camera - (w - sourceW) / 2)
+    if (left >= width || left + w <= 0) continue
+    const top = Math.round(baseY - h)
+    if (!flip) ctx.drawImage(img,left,top,w,h)
+    else {
+      ctx.save()
+      ctx.translate(left + w,0)
+      ctx.scale(-1,1)
+      ctx.drawImage(img,0,top,w,h)
+      ctx.restore()
+    }
+  }
+}
 // Fase 2.1: gira o miolo de cada roda sobre a arte da carreta (a arte original fica por baixo, parada)
 function drawTruckWheels() {
   const truck = stage2Props.find(p => p.sheet === 'truck')
@@ -3821,6 +3969,7 @@ function drawPlayer(p) {
 function renderWorld() {
   const scroll = Math.round(camera)
   if (stage === 2) drawStage2Background()
+  else if (stage === 3) { drawStage3Background(); drawStage3Middle() }
   else {
     const bgWidth = Math.round(height * sprites.bg.width / sprites.bg.height)
     const scaledWidth = Math.max(640,bgWidth)
@@ -3830,6 +3979,7 @@ function renderWorld() {
     if (heliBoss) drawFarHeli()
   }
   for (const [x,y,w,invisible] of platforms) if (!invisible) terrain(x,y,w,scroll)
+  if (stage === 3) { drawStage3Foreground(); drawStage3Sidewalk() }
   for (const m of movers) drawMover(m,scroll)
   for (const checkpoint of checkpoints) marker(checkpoint,groundY,scroll,false,respawnX>=checkpoint)
   marker(goal,groundY,scroll,true,finish)
@@ -3869,6 +4019,7 @@ function renderWorld() {
   player = players[0]
   gameFx.draw(ctx,scroll)   // clarão do cano, faíscas e brilho de medalha (pixelfx)
   drawPowerUpEffect(scroll,true)
+  if (stage === 3) drawStage3Cars()
   if (onTruck) ctx.restore()
 }
 // Gestos sutis do retrato enquanto o Edu está ileso: [rosto, duração em ms]
@@ -3952,6 +4103,14 @@ Promise.all([
       loadImage('fofaoFall','assets/fofao/queda.png'),
       loadImage('chapolimRun','assets/chapolim/corrida.png'), loadImage('chapolimAttack','assets/chapolim/ataque.png'), loadImage('chapolimFall','assets/chapolim/queda.png'), loadImage('chapolimJump','assets/chapolim/salto.png')] : []),
     ...fase21.wheels.map((wheel, i) => loadImage('wheel' + (i + 1),'assets/fase2/rodas/' + wheel.file))
+  ] : stage === 3 ? [
+    loadImage('areiaoSky','assets/fase3/ceu-goiania-noite.png?v=6'),
+    loadImage('areiaoMiddle','assets/fase3/parque-areiao-arvores.png'),
+    loadImage('areiaoFront','assets/fase3/parque-areiao-faixa-tile.png'),
+    loadImage('areiaoGate','assets/fase3/parque-areiao-portao.png'),
+    loadImage('car08','assets/fase2/carros/carro-08.webp'),
+    loadImage('car09','assets/fase2/carros/carro-09.webp'),
+    loadImage('car11','assets/fase2/carros/carro-11.webp')
   ] : [loadImage('bg','assets/cidade.webp'),
     loadImage('heliBody','assets/boss-heli/corpo.png?v=7'), loadImage('heliWreck','assets/boss-heli/destruido.png?v=2'),
     ...[1,2,3,4,5].flatMap(n => [loadImage('heliRotor' + n,'assets/boss-heli/rotor' + n + '.png?v=3'), loadImage('heliTail' + n,'assets/boss-heli/cauda' + n + '.png?v=4')])]),
