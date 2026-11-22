@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, PARK_VIEW, rooms } from './park-gallery-core.js?v=24'
+import { WIDTH, HEIGHT, PARK_VIEW, rooms } from './park-gallery-core.js?v=25'
 
 const { horizon: HORIZON, focalLength: FOCAL_LENGTH, cameraHeight: CAMERA_HEIGHT,
   road: ROAD_EDGE, sidewalk: SIDEWALK_EDGE } = PARK_VIEW
