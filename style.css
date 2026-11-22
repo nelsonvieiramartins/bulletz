@@ -345,3 +345,7 @@ body[data-mode=options] .player-hud,body[data-mode=options] #hud-score,body[data
 .opt-reset{margin-top:.3em;color:#ffd9a0}
 .opt-back{min-width:12em;padding:.4em 1.4em;background:#7a3a14;border-color:#ffb35a}
 .opt-msg{margin:0;min-height:1.3em;font:700 clamp(8px,1.1cqw,13px) var(--mono);color:#ffe7a6}
+
+/* Fase 3.1 (galeria de tiro): arma em uso embaixo da onda; a mira do jogo é o mouse, então o cursor some enquanto joga */
+.hud-weapon{top:calc(var(--hud-inset) + clamp(18px,5cqw,64px) + clamp(13px,1.8cqw,22px))}
+body[data-gallery][data-mode=play] #game{cursor:none}

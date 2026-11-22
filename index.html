@@ -14,8 +14,8 @@
 <script>try{if(localStorage.getItem('bulletz.modoCelular')==='1'&&['localhost','127.0.0.1','[::1]'].indexOf(location.hostname)>=0)document.documentElement.classList.add('modo-celular')}catch(e){}</script>
 <script>document.documentElement.classList.add('booting')</script>
 <script>try{if(sessionStorage.getItem('bulletz.autostart'))document.documentElement.classList.add('stage-loading');setTimeout(function(){document.documentElement.classList.remove('stage-loading')},10000)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=62">
-<script type="module" src="game.js?v=274"></script>
+<link rel="stylesheet" href="style.css?v=63">
+<script type="module" src="game.js?v=299"></script>
 </head>
 <body data-mode="title">
 <div id="loader" role="status" aria-live="polite"><span class="loader-spin" aria-hidden="true"></span><span class="loader-text">CARREGANDO</span><span class="loader-bar" aria-hidden="true"><i></i></span><span class="loader-pct">0%</span></div>
@@ -40,6 +40,7 @@
     </div>
     <canvas id="hud-score" width="31" height="9" role="img" aria-label="Pontuação: 00000"></canvas>
     <span id="progress" class="hud-progress">0% DA FASE</span>
+    <span id="weapon-hud" class="hud-progress hud-weapon" hidden></span>
     <div id="boss-hud" class="boss-hud" hidden>O COBRADOR <meter id="boss-health" aria-label="Vida do Cobrador" min="0" max="24" value="24"></meter></div>
     <div id="notice" role="status" hidden></div>
     <span class="esc-hint" aria-hidden="true"><kbd>ESC</kbd> MENU</span>
@@ -86,7 +87,7 @@
       <button id="options-btn" type="button" class="art-btn art-opcoes">OPÇÕES</button>
       <nav class="title-links" aria-label="Ferramentas de teste">
         <button type="button" class="t-tools-toggle" aria-expanded="false">Teste</button>
-        <label>Fase <select class="t-fase" aria-label="Fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · A Carreta</option><option value="3">3.1 · Parque Areião — Noite</option></select></label>
+        <label>Fase <select class="t-fase" aria-label="Fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · A Carreta</option><option value="3">3 · Parque Areião — Exterior</option><option value="3.1">3.1 · Interior do Areião</option></select></label>
         <label>Ir para <select class="t-alvo" aria-label="Ponto de teste"></select></label>
         <button type="button" class="t-go">Ir</button>
         <a href="efeitos.html">Teste FX</a>
@@ -120,7 +121,7 @@
           <button id="resume" type="button" class="start-button">CONTINUAR</button>
           <button id="reset" type="button">Reiniciar fase <span aria-hidden="true">↻</span></button>
           <button id="fullscreen-toggle" type="button">Tela cheia</button>
-          <label class="phase-pick">Fase <select id="phase-select" aria-label="Escolher a fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · Em cima da Carreta Furação</option><option value="3">3.1 · Parque Areião — Noite</option></select></label>
+          <label class="phase-pick">Fase <select id="phase-select" aria-label="Escolher a fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · Em cima da Carreta Furação</option><option value="3">3 · Parque Areião — Exterior</option><option value="3.1">3.1 · Interior do Areião</option></select></label>
           <button id="test-boss" type="button">Teste: boss (vida no fim)</button>
           <button id="test-end" type="button">Teste: final da fase</button>
           <button id="menu-phone" type="button">Modo celular: desligado</button>
@@ -237,7 +238,7 @@
     <section>
       <h2>Ir para</h2>
       <div class="dev-pick">
-        <select class="t-fase" aria-label="Fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · A Carreta</option><option value="3">3.1 · Parque Areião — Noite</option></select>
+        <select class="t-fase" aria-label="Fase"><option value="1">1 · A Cidade dos Boletos</option><option value="2">2 · Av. T-9, Goiânia</option><option value="2.1">2.1 · A Carreta</option><option value="3">3 · Parque Areião — Exterior</option><option value="3.1">3.1 · Interior do Areião</option></select>
         <select class="t-alvo" aria-label="Ponto de teste"></select>
         <button type="button" class="t-go">Ir</button>
       </div>

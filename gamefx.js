@@ -23,6 +23,7 @@ import * as rain from './vendor/pixelfx/src/fx/weather/rain.js?v=2'
 import * as campfire from './vendor/pixelfx/src/fx/fire/campfire.js'
 import * as critHit from './vendor/pixelfx/src/fx/impacts/crit-hit.js'
 import * as lightningStrike from './vendor/pixelfx/src/fx/lightning/lightning-strike.js'
+import * as blinkIn from './vendor/pixelfx/src/fx/arcane/blink-in.js'
 import * as wheelSpray from './effects/respingo-roda.js?v=3'   // respingo das rodas sobre a água
 import * as rainSplash from './effects/alagado.js'   // cópia do rain-splash do pixelfx, sem o reflexo do poste
 
@@ -201,6 +202,11 @@ export function createGameFx(width, height) {
      .76 s, então o raio cai (e mais duas vezes, piscando) e o canal se desfaz. Dura uns 3 s. */
     lightning({ x, floor }) {
       oneShots.push(createFx(lightningStrike, { x, y: floor, seed: seed() }))
+      if (oneShots.length > maxOneShots) oneShots.shift()
+    },
+    /** Teleporte (blink-in do pixelfx): fagulhas que se juntam numa linha de luz que abre na silhueta. x = pés, floor = chão. Dura ~.5 s até o corpo aparecer. */
+    blink({ x, floor }) {
+      oneShots.push(createFx(blinkIn, { x, y: floor, seed: seed() }))
       if (oneShots.length > maxOneShots) oneShots.shift()
     },
     /** Estouro ao pegar um item, centrado em x,y. */

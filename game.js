@@ -4,9 +4,13 @@ import { createGameFx } from './gamefx.js?v=14'
 import { applySpriteConfig } from './spriteconfig.js?v=2'
 import { loadControls, saveControls, effectiveKeys, keyLabel, assignPads, bindingValue } from './controles.js?v=2'
 import { createOptions } from './opcoes.js'
+import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=9'
+import { sceneryActor as gallerySceneryActor, sceneTravel as galleryTravel } from './park-gallery-scenery.js?v=8'
+import { createGalleryRenderer } from './park-gallery-render.js?v=12'
 import { fase2 } from './fase2.js?v=3'
 import { fase21 } from './fase21.js?v=2'
-import { fase3 } from './fase3.js?v=4'
+import { fase3, sprites3 } from './fase3.js?v=10'
+import { drawCityWindows, drawLampLights, drawLampSpill, drawNightShade, posteAlcance } from './FX/iluminacao_fx/postes.js?v=5'
 import { createMidiPlayer } from './midiplayer.js'
 
 // Troca de fase SEM recarregar a página (recarregar tira o navegador da tela cheia): a instância atual é encerrada
@@ -31,6 +35,10 @@ function disposeInstance() {
   window.__bulletzAudio = { soundContext, shotSound, deathGruntSound, deathScreamSound }   // a próxima instância reaproveita o áudio já liberado
 }
 function goToStage(fase, { autostart = true, extra = {} } = {}) {
+  if (fase === '3.1') {   // a 3.1 herda as vidas e os pontos de quem chegou ao portão
+    const survivor = alivePlayers()[0] ?? players[0]
+    try { sessionStorage.setItem('bulletz.galleryCarry', JSON.stringify({ lives: survivor.lives, score })) } catch {}
+  }
   const params = new URLSearchParams(location.search)
   if (fase) params.set('fase', fase); else params.delete('fase')
   params.delete('fim')
@@ -48,7 +56,7 @@ function goToStage(fase, { autostart = true, extra = {} } = {}) {
 const select = (selector) => document.querySelector(selector)
 const game = select('#game')
 const preview = select('#sprite')
-const ctx = game.getContext('2d')
+let ctx = game.getContext('2d')
 const sample = preview.getContext('2d')
 // O mundo continua em 480x270; o canvas tem o dobro de pixels para o Edu (sprites de ~133px)
 // aparecer 1:1 em alta definição, enquanto cenário e inimigos são ampliados 2x.
@@ -57,7 +65,8 @@ const sample = preview.getContext('2d')
 const portraitQuery = matchMedia('(pointer:coarse) and (orientation:portrait)')
 const wideWidth = 480, squareWidth = 300
 const isMobileView = () => portraitQuery.matches || document.documentElement.classList.contains('modo-celular')   // 'modo-celular': pré-visualização na versão local
-let width = isMobileView() ? squareWidth : wideWidth
+const galleryStage = new URLSearchParams(location.search).get('fase') === '3.1'   // Fase 3.1: galeria de tiro do Areião (sempre na tela larga)
+let width = isMobileView() && !galleryStage ? squareWidth : wideWidth
 const height = 270
 const pixelScale = 2
 game.width = width * pixelScale
@@ -112,7 +121,7 @@ const fallDuration = .68
 const faseParam = new URLSearchParams(location.search).get('fase')
 // 1 = Cidade dos Boletos; 2 = Av. T-9; 2.1 = em cima da Carreta Furação em movimento (usa a arte e a música da Fase 2)
 const onTruck = faseParam === '2.1'
-const stage = faseParam === '3' ? 3 : faseParam === '2' || onTruck ? 2 : 1
+const stage = faseParam === '3' || galleryStage ? 3 : faseParam === '2' || onTruck ? 2 : 1
 const stageData = stage === 3 ? fase3 : onTruck ? fase21 : fase2
 // Altura do chão onde o Edu nasce, os inimigos patrulham e o chefe fica (a Fase 2 pisa mais baixo, no asfalto)
 const groundY = stage === 1 ? 224 : stageData.groundY
@@ -193,6 +202,10 @@ if (stage === 2 || stage === 3) {
   const menuHead = document.querySelector('.menu-head')
   menuHead.querySelector('.eyebrow').textContent = stageData.eyebrow ?? 'PAUSA · FASE 2'
   menuHead.querySelector('strong').textContent = stageData.title
+  if (galleryStage) {
+    menuHead.querySelector('.eyebrow').textContent = 'PAUSA · FASE 3.1'
+    menuHead.querySelector('strong').textContent = 'INTERIOR DO AREIÃO'
+  }
 }
 const enemyTypes = {
   patrol: { hp: 3, points: 150, interval: 2.25, speed: 86, reach: 225, shotSpeed: 125 },
@@ -205,6 +218,11 @@ const enemyTypes = {
   // e desce de uma vez. Ao bater no chão (hitAt) solta o abalo sísmico do pixelfx no ponto de impacto (impactX à frente) e o dano é essa onda: o anel cresce de 6 a 52 unidades em .45 s (quakeRing) e machuca quem ele alcança no chão.
   chapolim: { hp: 6, points: 400, speed: 125, strike: 46, windup: .4, slash: .2, recover: .3, cooldown: .6, hitAt: .54, impactX: 36 }
 }
+Object.assign(enemyTypes, {
+  skater: { hp: 4, points: 220 },
+  beat: { hp: 3, points: 180 },
+  grafite: { hp: 4, points: 240 }
+})
 const enemyFrames = {
   patrol: [80,72,40,70],
   patrolFall: [88,72,40,70],
@@ -254,8 +272,9 @@ let score = 0
 // Fase 1: o chefe é o Oficial de Justiça no helicóptero (assets/boss-heli, montado por tools/montar_heli.py). Fase 2: O Cobrador a pé.
 const heliBoss = stage === 1
 const heliMeta = heliBoss ? await (await fetch('assets/boss-heli/heli.json')).json() : null
-const bossHp = heliBoss ? 36 : 24
-const boss = { x: 6680, y: groundY, hp: bossHp, delay: .75, volley: 0 }
+const bossHp = stage === 3 ? 34 : heliBoss ? 36 : 24
+const bossHomeX = 6680   // onde o chefe da arena começa (e onde fica o portão da Fase 3)
+const boss = { x: bossHomeX, y: groundY, hp: bossHp, delay: .75, volley: 0 }
 // As 3 ondas que o Oficial chama (esquerda e direita); ao fim da terceira (depois do bombardeio e da descida) o helicóptero é destruído
 const heliCameoX = 4150   // 60% da fase: o helicóptero passa soltando bombas (a mesma investida do chefe, com a porta fechada)
 const heliWaves = [
@@ -288,7 +307,7 @@ resetHeli()
 
 function createEnemy({ x, type, min, max, y }) {
   const drone = type === 'drone' || type === 'heavyDrone'
-  return { x, origin: x, kind: drone ? 'drone' : type === 'fofao' || type === 'chapolim' ? 'melee' : 'patrol', type, elite: type === 'elite' || type === 'heavyDrone',
+  return { x, origin: x, kind: drone ? 'drone' : type === 'skater' || type === 'beat' || type === 'grafite' ? 'p3' : type === 'fofao' || type === 'chapolim' ? 'melee' : 'patrol', type, elite: type === 'elite' || type === 'heavyDrone',
     y, spawnY: y, min, max,
     hp: enemyTypes[type].hp, delay: drone ? 1.25 : 1.1+(x%7)*.14, face: -1, moving: false,
     route: x % 3 === 0 ? 1 : -1, vx: 0, vy: 0, stride: 0, grounded: true, airTime: 0, landing: 0,
@@ -308,6 +327,7 @@ function populateEnemies(at) {
   boss.delay = .75
   boss.volley = 0
   resetHeli()
+  resetPunk()
 }
 populateEnemies(70)
 const keys = new Set()
@@ -349,7 +369,7 @@ function buildExplosionBuffers() {
 buildExplosionBuffers()
 // Troca a largura do mundo ao girar o celular: refaz o canvas e os buffers de efeitos (a fase continua)
 function applyViewport() {
-  const next = isMobileView() ? squareWidth : wideWidth
+  const next = isMobileView() && !galleryStage ? squareWidth : wideWidth
   if (next === width) return
   width = next
   game.width = width * pixelScale
@@ -474,6 +494,12 @@ const hudSlots = players.map((p, i) => {
 })
 const bossMeter = select('#boss-health')
 const bossHud = select('#boss-hud')
+if (stage === 3) {   // Fase 3: o chefe é o Punk
+  bossHud.firstChild.textContent = 'O PUNK '
+  bossMeter.max = bossHp
+  bossMeter.value = bossHp
+  bossMeter.setAttribute('aria-label', 'Vida do Punk')
+}
 if (heliBoss) {   // no lugar do Cobrador: nome e vida do Oficial
   bossHud.firstChild.textContent = 'OFICIAL DE JUSTIÇA '
   bossHud.classList.add('heli')   // a barra fica no alto, acima do rotor
@@ -522,7 +548,7 @@ if (stage === 2) {
 // Seletor de fase no menu: recarrega a página na fase escolhida (mantém os outros parâmetros da URL, como ?debug)
 const phaseSelect = select('#phase-select')   // sem ?debug o seletor é removido da página (e continua removido nas trocas de fase)
 if (phaseSelect) {
-  phaseSelect.value = onTruck ? '2.1' : String(stage)
+  phaseSelect.value = onTruck ? '2.1' : galleryStage ? '3.1' : String(stage)
   phaseSelect.onchange = () => {
     const params = new URLSearchParams(location.search)
     if (phaseSelect.value === '1') params.delete('fase')
@@ -555,8 +581,8 @@ if (!devTools) {
   document.querySelector('#dev-test-boss').onclick = () => { if (mode === 'play') document.querySelector('#test-boss').click() }
   document.querySelector('#test-boss').onclick = () => { if (onTruck) { announce('A Fase 2.1 não tem boss', 1.6); return } startBossTest(); resumeGame() }
   // "Fase" + "Ir para" (início, boss, final): vale para a tela inicial e para o painel do modo celular
-  const alvos = { '1': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)']], '2': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase → 2.1']], '2.1': [['', 'Início da fase'], ['fim', 'Final da Fase 2.1 → 3']], '3': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase']] }
-  const faseAtual = onTruck ? '2.1' : String(stage)
+  const alvos = { '1': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)']], '2': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase → 2.1']], '2.1': [['', 'Início da fase'], ['fim', 'Final da Fase 2.1 → 3']], '3': [['', 'Início da fase'], ['boss', 'Boss (vida no fim)'], ['fim', 'Final da fase']], '3.1': [['', 'Trilha das Palmeiras'], ['boss', 'Punk no mirante']] }
+  const faseAtual = onTruck ? '2.1' : galleryStage ? '3.1' : String(stage)
   for (const root of document.querySelectorAll('.title-links, .dev-pick')) {
     const fase = root.querySelector('.t-fase'), alvo = root.querySelector('.t-alvo'), jog = root.querySelector('.t-jog')
     if (jog) {   // 1 ou 2 jogadores: recarrega a página com ?jogadores=2 (ou sem)
@@ -762,6 +788,7 @@ function respawnPlayer(p, x, y = groundY, grounded = true) {
     fall: null, inv: .9, levelY: groundY, jumpPressed: false, shotTick: 0, idleTime: 0, powerVisual: 0 })
 }
 function reset(all = true) {
+  if (galleryStage) { resetGallery(); return }
   pendingShotAt = -Infinity
   if (all) {
     respawnX = startX
@@ -934,7 +961,7 @@ const ending = {
 // Fim das fases 1 e 2: depois de uma pausa, "ESTÁGIO CONCLUÍDO" e a tela fecha em cacos de vidro; então abre a fase seguinte
 // (1 -> 2 -> 2.1), que começa na tela inicial. A recarga da página mantém o resto da URL (?debug etc.).
 let outSeq = null
-const nextStage = { '1': '2', '2': '2.1', '2.1': '3', '3': null }
+const nextStage = { '1': '2', '2': '2.1', '2.1': '3', '3': '3.1', '3.1': null }
 const stageOut = { pause: 1.4, bannerAt: 2.7, wipeEnd: 2.75 }
 function updateStageOut(dt) {
   const s = outSeq
@@ -1551,10 +1578,10 @@ try {
 } catch {}
 function applyCharacters() {
   players.forEach((p, i) => {
-    p.character = characters[i === 0 ? chosenP1 : 1 - chosenP1]
+    p.character = galleryStage && i === 0 ? 'operativo' : characters[i === 0 ? chosenP1 : 1 - chosenP1]   // a 3.1 é sempre do Operador
     setHudCharacter(hudSlots[i], p.character)
   })
-  try { sessionStorage.setItem('bulletz.chars', JSON.stringify(players.map((p) => p.character))) } catch {}
+  if (!galleryStage) try { sessionStorage.setItem('bulletz.chars', JSON.stringify(players.map((p) => p.character))) } catch {}
 }
 const selectCards = [...selectScreen.querySelectorAll('.select-card')]
 // Tela "Escolher jogadores" (depois do INICIAR JOGO): 1 ou 2. Mudar o número recarrega a página com ?jogadores=2 (ou sem) e segue para a escolha de personagem.
@@ -1748,6 +1775,7 @@ const testEnding = onTruck && new URLSearchParams(location.search).has('fim')
 // Teste do final da Fase 2: index.html?fase=2&fim começa direto na cena das caminhonetes e da carreta
 const testConvoy = stage === 2 && !onTruck && new URLSearchParams(location.search).has('fim')
 function update(dt) {
+  if (galleryStage) { updateGallery(dt); return }
   elapsed += dt
   if (testEnding && !finish && !endSeq) { finish = true; startEnding() }
   updateMovers()
@@ -1882,7 +1910,7 @@ function updateRearGuard(dt, front) {
   rearTimer = 12 - late * 5 + Math.random() * 3
   const x = camera - 45
   if (rearDrones < 1 && (Math.random() < .3 || rearSoldiers >= 2)) {   // drone entra voando pela esquerda
-    const enemy = createEnemy({ x, type: late > .6 && Math.random() < .5 ? 'heavyDrone' : 'drone', y: 150 })
+    const enemy = createEnemy({ x, type: stage === 3 ? 'skater' : late > .6 && Math.random() < .5 ? 'heavyDrone' : 'drone', y: stage === 3 ? groundY : 150 })
     enemy.glideTo = camera + 50 + Math.random() * 60
     enemy.origin = enemy.glideTo
     enemy.face = 1
@@ -1898,7 +1926,7 @@ function updateRearGuard(dt, front) {
     if (!near) { rearTimer = 1.5; return }
     sx = near[0] + near[2] - 14
   }
-  const enemy = createEnemy({ x: sx, type: late > .5 && Math.random() < .4 ? 'elite' : 'patrol', min: Math.min(camera - 70, sx - 10), max: camera + width + 40, y: groundY })
+  const enemy = createEnemy({ x: sx, type: stage === 3 ? (late > .5 && Math.random() < .4 ? 'grafite' : 'beat') : late > .5 && Math.random() < .4 ? 'elite' : 'patrol', min: Math.min(camera - 70, sx - 10), max: camera + width + 40, y: groundY })
   enemy.face = 1
   enemy.route = 1
   enemy.delay = .9
@@ -2640,6 +2668,280 @@ function updateMelee(enemy, distance, config, dt) {
   return struck
 }
 
+// ---- Fase 3: os inimigos novos (artes em GRAPHIC/fase3/inimigos; folhas do jogo em assets/fase3/inimigos, tabela em fase3.js) ----
+// Todos olham para a direita na arte (face = 1); face = -1 espelha. Eles pisam só na calçada.
+//  - Skatista: espera parado; quando o jogador chega perto, investe de skate (acelera até ~200) e, ao chegar, golpeia com o taco (a rebatida vale
+//    nos quadros 4 a 6 da folha); passa direto pelo outro lado, freia, dá a volta e investe de novo. Quem pula por cima do golpe não é atingido.
+//  - Mano Beat e Mano Grafite: correm até uma distância de tiro, levantam a arma (folha "mirar", 8 quadros) e atiram uma rajada; depois saltam para
+//    a frente (e atiram de novo ao cair), ou recuam e voltam. O Grafite é mais rápido, atira rajadas maiores e salta mais.
+const p3Cfg = {
+  skater:  { speed: 205, accel: 900, wake: 300, reach: 58, hitFrom: .2, hitTo: .46, swing: .57, cooldown: .8, turn: .35, step: 16 },
+  beat:    { run: 100, accel: 1100, wake: 330, stand: [135, 200], windup: .55, burst: 3, rate: .15, shot: 165, cool: 1.1, jump: .28, jumpVx: 150, muzzle: [19.5, -54], step: 8 },
+  grafite: { run: 135, accel: 1100, wake: 350, stand: [110, 175], windup: .42, burst: 4, rate: .11, shot: 190, cool: .8, jump: .5, jumpVx: 185, muzzle: [18.7, -54], step: 7 }
+}
+const p3FlashCanvas = document.createElement('canvas')
+p3FlashCanvas.width = Math.max(...Object.values(sprites3).map(t => t.w))
+p3FlashCanvas.height = Math.max(...Object.values(sprites3).map(t => t.h))
+const p3FlashCtx = p3FlashCanvas.getContext('2d')
+const beatWalkSpeed = 65
+const beatWalkStep = 9
+// Desenha um quadro de uma folha da Fase 3 com os pés em (x, y). face 1 = olhando para a direita; rot gira em volta dos pés (queda).
+function drawP3(key, frame, x, y, face, { flash = false, alpha = 1, rot = 0 } = {}) {
+  const t = sprites3[key], img = sprites[key]
+  if (!t || !img) return
+  const sx = frame * t.w
+  const top = -(t.anchorY ?? (t.h - 1))
+  ctx.save()
+  ctx.translate(Math.round(x), Math.round(y))
+  if (rot) ctx.rotate(rot)
+  ctx.scale(face * t.scale, t.scale)
+  ctx.globalAlpha = alpha
+  if (flash) {
+    p3FlashCtx.clearRect(0, 0, t.w, t.h)
+    p3FlashCtx.drawImage(img, sx, 0, t.w, t.h, 0, 0, t.w, t.h)
+    p3FlashCtx.globalCompositeOperation = 'source-atop'
+    p3FlashCtx.fillStyle = 'rgba(255, 34, 46, .76)'
+    p3FlashCtx.fillRect(0, 0, t.w, t.h)
+    p3FlashCtx.globalCompositeOperation = 'source-over'
+    ctx.drawImage(p3FlashCanvas, 0, 0, t.w, t.h, -t.w / 2, top, t.w, t.h)
+  } else ctx.drawImage(img, sx, 0, t.w, t.h, -t.w / 2, top, t.w, t.h)
+  ctx.restore()
+}
+function stepSkater(e, s, cfg, dx, dist, toward, dt) {
+  let struck = false
+  if (s.state === 'idle') {
+    e.vx = 0
+    e.face = toward
+    if (dist < cfg.wake || elapsed < (e.flashUntil || 0)) { s.state = 'charge'; s.t = 0 }
+  } else if (s.state === 'charge') {
+    e.face = toward
+    e.vx += clamp(toward * cfg.speed - e.vx, -cfg.accel * dt, cfg.accel * dt)
+    if (dist < 72 && s.cd <= 0) { s.state = 'swing'; s.t = 0; s.hit = false }
+  } else if (s.state === 'swing') {
+    if (!s.hit && s.t >= cfg.hitFrom && s.t <= cfg.hitTo && Math.sign(dx) === e.face && dist < cfg.reach && player.y > e.y - 30) { s.hit = true; struck = true }
+    if (s.t >= cfg.swing) { s.state = 'pass'; s.t = 0 }
+  } else if (s.state === 'pass') {
+    e.vx *= 1 - .5 * dt
+    if (s.t > .35 && (Math.sign(dx) !== e.face || s.t > 1.4) && dist > 120) { s.state = 'turn'; s.t = 0 }
+  } else if (s.state === 'turn') {
+    e.vx += clamp(-e.vx, -cfg.accel * 1.4 * dt, cfg.accel * 1.4 * dt)
+    if (s.t >= cfg.turn) { e.face = toward; s.cd = cfg.cooldown; s.state = 'charge'; s.t = 0 }
+  }
+  return struck
+}
+function stepGunner(e, s, cfg, dx, dist, toward, dt) {
+  const accelTo = (v, a = cfg.accel) => { e.vx += clamp(v - e.vx, -a * dt, a * dt) }
+  if (s.state === 'idle') {
+    e.vx = 0
+    e.face = toward
+    if (dist < cfg.wake || elapsed < (e.flashUntil || 0)) { s.state = 'move'; s.t = 0; s.cd = .3 + Math.random() * .6 }
+  } else if (s.state === 'move') {
+    // sempre em movimento: avança até a distância de tiro; perto dela anda de um lado para o outro e, colado no jogador, recua (de frente para ele)
+    e.face = toward
+    s.paceT = (s.paceT ?? 0) - dt
+    if (s.paceT <= 0) { s.paceDir = Math.random() < .5 ? 1 : -1; s.paceT = .6 + Math.random() * .6 }
+    accelTo(dist > cfg.stand[1] ? toward * cfg.run : dist < cfg.stand[0] ? -toward * cfg.run * .6 : (s.paceDir ?? 1) * cfg.run * .45)
+    if (s.cd <= 0 && dist <= cfg.stand[1] + 40 && dist >= cfg.stand[0] - 30) { s.state = 'aim'; s.t = 0; s.shots = 0; s.shotT = 0 }
+  } else if (s.state === 'aim') {
+    e.face = toward
+    const shooting = s.t >= cfg.windup && s.shots < cfg.burst
+    // avança devagar no preparo, firme na rajada e dá um passo atrás depois
+    accelTo(s.t < cfg.windup ? toward * 22 : s.shots < cfg.burst ? 0 : -toward * 35, 1400)
+    if (s.t >= cfg.windup) {
+      s.shotT -= dt
+      if (shooting && s.shotT <= 0) {
+        s.shotT = cfg.rate
+        s.shots++
+        const mx = e.x + e.face * cfg.muzzle[0], my = e.y + cfg.muzzle[1]
+        enemyShots.push({ x: mx, y: my, vx: e.face * cfg.shot, vy: 0 })   // tiro reto, na altura da arma
+        e.flashShot = .06
+        sfx.play('patrolShot', { dx: e.x - player.x })
+      }
+      if (s.shots >= cfg.burst && s.t >= cfg.windup + cfg.burst * cfg.rate + .3) {
+        s.t = 0
+        s.cd = cfg.cool + Math.random() * .5
+        s.state = Math.random() < cfg.jump ? 'jump' : 'move'
+      }
+    }
+  } else if (s.state === 'jump') {   // salto para a frente: agacha (.2 s), salta e, ao cair, já levanta a arma de novo
+    e.face = toward
+    if (s.t < .2) accelTo(0)
+    else if (!s.launched) { s.launched = true; e.vy = -300; e.vx = toward * cfg.jumpVx; e.grounded = false }
+    else if (e.grounded && s.t > .45) { s.launched = false; e.vx = 0; s.state = 'aim'; s.t = cfg.windup * .55; s.shots = 0; s.shotT = 0 }
+  }
+}
+function beatEstaAndando(e) {
+  const speed = Math.abs(e.vx)
+  return e.type === 'beat' && e.p3?.state === 'move' && e.grounded && speed > 3 && speed <= beatWalkSpeed
+}
+// Um passo de um inimigo novo da Fase 3 (player = o jogador mais próximo). Devolve true no quadro em que o taco do skatista acerta.
+function updateP3(e, dx, dt) {
+  const cfg = p3Cfg[e.type]
+  const s = e.p3 ??= { state: 'idle', t: 0, cd: 0, hit: false, shots: 0, shotT: 0, launched: false }
+  s.t += dt
+  s.cd = Math.max(0, s.cd - dt)
+  e.flashShot = Math.max(0, (e.flashShot || 0) - dt)
+  const dist = Math.abs(dx), toward = Math.sign(dx) || e.face
+  const struck = e.type === 'skater' ? stepSkater(e, s, cfg, dx, dist, toward, dt) : (stepGunner(e, s, cfg, dx, dist, toward, dt), false)
+  const oldY = e.y, oldX = e.x
+  e.x = clamp(e.x + e.vx * dt, 20, walkEnd + 260)
+  e.vy += 790 * dt
+  e.y += e.vy * dt
+  e.grounded = false
+  landOnPlatform(e, oldY, 6)
+  if (e.grounded) {
+    const distance = Math.abs(e.x - oldX)
+    e.stride = (e.stride + distance) % (8 * cfg.step)
+    if (beatEstaAndando(e)) e.walkStride = ((e.walkStride ?? 0) + distance) % (sprites3.beatAndar.n * beatWalkStep)
+  }
+  if (e.y > height + 60) { e.y = e.spawnY; e.vy = 0; e.grounded = true }
+  return struck
+}
+function updateP3Dead(e, dt) { e.deadAge = (e.deadAge || 0) + dt }
+function drawP3Enemy(e, x, y) {
+  const flash = elapsed < (e.flashUntil || 0)
+  const skater = e.type === 'skater', s = e.p3 ?? { state: 'idle', t: 0, shots: 0 }, cfg = p3Cfg[e.type]
+  const breathe = Math.floor(elapsed * 2.5 + e.origin) & 1   // parado: dois quadros que se alternam devagar, como um respirar
+  const moving = e.grounded && Math.abs(e.vx) > 3
+  let key, frame
+  if (skater) {
+    if (s.state === 'swing') {   // 0-3 taco sobe, 4 e 5 golpe, 6 e 7 volta
+      key = 'skateAtacar'
+      frame = s.t < cfg.hitFrom ? Math.floor(s.t / cfg.hitFrom * 4) : s.t < .34 ? 4 : s.t < cfg.hitTo ? 5 : s.t < cfg.swing - .05 ? 6 : 7
+    } else {
+      key = 'skateAndar'
+      frame = moving ? Math.floor(e.stride / cfg.step) % 8 : breathe ? 7 : 0
+    }
+  } else if (s.state === 'aim') {   // 0-4 levanta a arma, depois um quadro por tiro (recuo)
+    key = e.type + 'Mirar'
+    frame = s.t < cfg.windup ? Math.floor(s.t / cfg.windup * 5) : Math.min(7, 4 + Math.max(1, s.shots))
+  } else if (s.state === 'jump') {
+    key = e.type + 'Pulo'
+    frame = !s.launched ? Math.min(2, Math.floor(s.t / .07)) : !e.grounded ? (e.vy < -120 ? 3 : e.vy < 120 ? 4 : 5) : 6
+  } else if (beatEstaAndando(e) && sprites.beatAndar) {
+    key = 'beatAndar'
+    frame = Math.floor((e.walkStride ?? 0) / beatWalkStep)
+  } else if (moving) {
+    key = e.type + 'Correr'
+    frame = Math.floor(e.stride / cfg.step) % 8
+  } else { key = e.type + 'Mirar'; frame = breathe }
+  if (e.hp <= 0) {   // sem folha de morte (por enquanto): fica na pose em que caiu, pisca e desaparece, sem girar o sprite
+    const a = e.deadAge ?? 0
+    if (a > .6) return
+    drawP3(key, frame, x, y, e.face, { flash: a < .1, alpha: 1 - a / .6 })
+    return
+  }
+  drawP3(key, frame, x, y, e.face, { flash })
+  if (!skater && e.flashShot > 0) fill(ctx, '#ffe9a0', x + e.face * cfg.muzzle[0] - 1 + (e.face > 0 ? 1 : -2), y + cfg.muzzle[1] - 1, 3, 3)
+}
+
+// ---- O Punk: o chefe da Fase 3 (usa o objeto "boss"; ai = estado) ----
+// Em pé atira rajadas na altura do peito (quem agacha desvia); agachado atira rajadas baixas (quem pula desvia); salta em cima do jogador
+// (e atira ao cair), salta para trás e corre. Depois de metade da vida fica mais rápido e atira rajadas maiores. Nunca passa do jogador.
+const punkMuzzle = { stand: [26.9, -48], crouch: [26.9, -37] }
+function resetPunk() {
+  if (stage !== 3) return
+  Object.assign(boss, { x: bossHomeX, y: groundY, ai: 'wait', t: 0, face: -1, vx: 0, vy: 0, shots: 0, shotT: 0, launched: false, apex: false, flashShot: 0 })
+}
+function updatePunkBoss(dt, active) {
+  if (boss.hp <= 0) return
+  boss.flashShot = Math.max(0, boss.flashShot - dt)
+  const live = alivePlayers()
+  const ref = live.length ? live : players
+  const tgt = ref.reduce((a, b) => (Math.abs(b.x - boss.x) < Math.abs(a.x - boss.x) ? b : a), ref[0])
+  const dx = tgt.x - boss.x, dist = Math.abs(dx), toward = dx < 0 ? -1 : 1
+  if (!active) { boss.ai = 'wait'; boss.t = 0; boss.face = -1; return }
+  boss.t += dt
+  const rage = boss.hp <= bossHp / 2
+  const go = (state, t = 0) => { boss.ai = state; boss.t = t; boss.shots = 0; boss.shotT = 0; boss.launched = false; boss.apex = false }
+  const fire = (low) => {
+    const [mx, my] = low ? punkMuzzle.crouch : punkMuzzle.stand
+    enemyShots.push({ x: boss.x + boss.face * mx, y: boss.y + my, vx: boss.face * (rage ? 225 : 200), vy: 0 })
+    boss.flashShot = .07
+    sfx.play('bossShot', { dx: boss.x - tgt.x })
+  }
+  const burst = (n, rate, from, low) => {   // dispara n tiros a cada rate segundos a partir de from; devolve true quando acabou
+    if (boss.t >= from && boss.shots < n) {
+      boss.shotT -= dt
+      if (boss.shotT <= 0) { boss.shotT = rate; boss.shots++; fire(low) }
+    }
+    return boss.shots >= n
+  }
+  const onGround = boss.y >= groundY
+  if (boss.ai === 'wait') {
+    boss.vx = 0
+    boss.face = toward
+    if (boss.t >= (rage ? .55 : .95)) {
+      let pick
+      for (let tries = 0; tries < 4; tries++) {   // sorteia o próximo ataque, sem repetir o último
+        const r = Math.random()
+        pick = dist > 310 ? 'run' : dist < 100 ? (r < .65 ? 'hop' : 'volley') : r < .36 ? 'volley' : r < .66 ? 'crouch' : r < .86 && dist > 140 ? 'lunge' : 'run'
+        if (pick !== boss.lastAtk) break
+      }
+      boss.lastAtk = pick
+      go(pick)
+    }
+  } else if (boss.ai === 'volley') {
+    boss.vx = 0
+    boss.face = toward
+    const n = rage ? 7 : 5, rate = rage ? .12 : .17
+    if (burst(n, rate, .3, false) && boss.t >= .3 + n * rate + .3) go('wait')
+  } else if (boss.ai === 'crouch') {
+    boss.vx = 0
+    boss.face = toward
+    const n = rage ? 6 : 4, rate = .2
+    if (burst(n, rate, .42, true) && boss.t >= .42 + n * rate + .25) go('rise')
+  } else if (boss.ai === 'rise') {
+    boss.vx = 0
+    if (boss.t >= .3) go('wait')
+  } else if (boss.ai === 'run') {
+    boss.face = toward
+    boss.vx = toward * 150
+    if (dist < 200 || boss.t > 1.5) { boss.vx = 0; go('volley') }
+  } else if (boss.ai === 'lunge' || boss.ai === 'hop') {   // lunge: salta em cima do jogador (cai a ~95 dele); hop: salta para trás, ~120
+    boss.face = toward
+    const back = boss.ai === 'hop'
+    if (boss.t < .22) boss.vx = 0
+    else if (!boss.launched) {
+      boss.launched = true
+      boss.vy = -300
+      const run = back ? 120 : clamp(dist - 95, 40, 230)
+      boss.vx = (back ? -toward : toward) * run / .76
+    } else {
+      if (!boss.apex && boss.vy >= 0) { boss.apex = true; fire(false) }   // atira no ponto mais alto do salto
+      if (onGround && boss.t > .5) { boss.vx = 0; go(back && !rage ? 'wait' : 'volley', back ? 0 : .18) }
+    }
+  }
+  boss.stride = ((boss.stride || 0) + Math.abs(boss.vx * dt)) % 64
+  boss.x += boss.vx * dt
+  boss.vy += 790 * dt
+  boss.y = Math.min(groundY, boss.y + boss.vy * dt)
+  if (boss.y >= groundY) boss.vy = 0
+  const minX = Math.max(bossArena + 90, Math.max(...ref.map((p) => p.x)) + 70)
+  boss.x = clamp(boss.x, minX, 6800)
+}
+function drawPunkBoss(scroll) {
+  const x = boss.x - scroll
+  if (boss.hp <= 0 || x < -90 || x > width + 90) return
+  const t = boss.t, flash = elapsed < (boss.flashUntil || 0)
+  let key = 'punkParado', frame = Math.floor(elapsed * 6) % 4
+  if (boss.ai === 'volley') { key = 'punkAtirar'; frame = Math.floor(t * 16) % 8 }   // o clarão da arma já vem nos quadros 4 a 6
+  else if (boss.ai === 'crouch') { key = 'punkAgachar'; frame = Math.min(7, Math.floor(t / .06)) }
+  else if (boss.ai === 'rise') { key = 'punkAgachar'; frame = Math.max(0, 7 - Math.floor(t / .04)) }
+  else if (boss.ai === 'run') { key = 'punkCorrer'; frame = Math.floor((boss.stride || 0) / 8) % 8 }
+  else if (boss.ai === 'lunge' || boss.ai === 'hop') {
+    key = 'punkPulo'
+    if (!boss.launched) frame = Math.min(2, Math.floor(t / .075))
+    else if (boss.y < groundY) frame = boss.vy < -120 ? 3 : boss.vy < 120 ? 4 : 5
+    else frame = 6
+  }
+  drawP3(key, frame, x, boss.y, boss.face ?? -1, { flash })
+  if (boss.flashShot > 0 && boss.ai !== 'volley') {
+    const [mx, my] = boss.ai === 'crouch' ? punkMuzzle.crouch : punkMuzzle.stand
+    fill(ctx, '#ffe9a0', x + (boss.face ?? -1) * mx - 1, boss.y + my - 1, 4, 3)
+  }
+}
+
 function updatePatrolFall(enemy, dt) {
   enemy.fallAge += dt
   if (enemy.grounded) return
@@ -3014,6 +3316,7 @@ function firstShotHit(shot, travel, bossActive) {
   }
   for (const enemy of enemies) {
     if (enemy.kind === 'drone') check(enemy,18*charScale,enemy.y-14*charScale,enemy.y+14*charScale)
+    else if (enemy.kind === 'p3') check(enemy, 14, enemy.y - 72, enemy.y)   // altura do Edu (~71)
     else check(enemy,12*charScale,enemy.y-66*charScale,enemy.y)
   }
   if (bossActive) {
@@ -3021,6 +3324,7 @@ function firstShotHit(shot, travel, bossActive) {
       const s = heliScale(), h = boss.heli
       check(boss, 118*s, boss.y-100*s, boss.y-12*s, boss.x + (heliMeta.frame[0]/2 - heliMeta.anchor[0]) / pixelScale * s)
     }
+    else if (stage === 3) check(boss, 22, boss.y - (boss.ai === 'crouch' ? 54 : 86), boss.y)   // o Punk (agachado fica mais baixo)
     else check(boss,36,boss.y-58,boss.y)
   }
   return hit
@@ -3032,6 +3336,7 @@ function updateCombat(dt) {
   while (impacts.length && elapsed-impacts[0].at >= impactDuration) impacts.shift()
   const bossActive = player.x > bossArena && boss.hp > 0 && !finish
   if (heliBoss) { updateHeli(dt, bossActive); updateBombs(dt) }
+  else if (stage === 3) updatePunkBoss(dt, bossActive)
   else if (bossActive && (boss.delay -= dt) <= 0) {
     const low = boss.volley++ % 2 === 1
     boss.delay = boss.hp <= bossHp/2 ? .82 : 1.25
@@ -3052,6 +3357,7 @@ function updateCombat(dt) {
     if (enemy.hp <= 0) {
       if ((enemy.kind === 'patrol' || enemy.kind === 'melee') && enemy.fallAge < 1.2) updatePatrolFall(enemy, dt)
       else if (enemy.kind === 'drone') updateDroneFall(enemy,dt)
+      else if (enemy.kind === 'p3') updateP3Dead(enemy, dt)
       continue
     }
     if (enemy.fleeing) { updateFlee(enemy, dt); continue }
@@ -3060,6 +3366,10 @@ function updateCombat(dt) {
     const playerTop = topOf(player)
     const distance = player.x - enemy.x
     const config = enemyTypes[enemy.type]
+    if (enemy.kind === 'p3') {   // skatista, Mano Beat, Mano Grafite (Fase 3)
+      if (updateP3(enemy, distance, dt)) hitPlayer()
+      continue
+    }
     if (enemy.kind === 'patrol' || enemy.kind === 'melee') {
       const struck = enemy.kind === 'melee' ? updateMelee(enemy,distance,config,dt) : (updatePatrol(enemy,distance,config,dt), false)
       if (struck && hitPlayer()) continue
@@ -3140,12 +3450,13 @@ function updateCombat(dt) {
         else if (target === boss) {
           score += 1500
           enemyShots.length = 0
-          announce('O COBRADOR CAIU · AVANCE',2.5)
+          announce(stage === 3 ? 'O PUNK CAIU · AVANCE' : 'O COBRADOR CAIU · AVANCE',2.5)
           sfx.play('bossDown')
           gameFx.huge({ x: boss.x, floor: groundY })   // o chefe some numa explosão enorme
         } else {
           score += enemyTypes[target.type].points
-          if (target.kind === 'patrol' || target.kind === 'melee') {
+          if (target.kind === 'p3') { target.deadAge = 0; playSoldierDeathSound(target.x - player.x) }
+          else if (target.kind === 'patrol' || target.kind === 'melee') {
             target.fallAge = 0
             target.attackAge = -1
             playSoldierDeathSound(target.x - player.x)
@@ -3351,6 +3662,7 @@ function drawEnemies(scroll) {
     const x = enemy.x-scroll+(enemy.hitKick || 0)
     const y = enemy.y+(enemy.hitKickY || 0)
     if (x < -90 || x > width+90) continue
+    if (enemy.kind === 'p3') { drawP3Enemy(enemy, x, y); continue }
     if (enemy.hp <= 0) {
       if (enemy.kind === 'melee' && enemy.fallAge < 1.2) {   // some junto com o tempo de queda, como o corpo dos soldados
         // queda do Fofão: derruba para trás (5 quadros); fica um instante no chão
@@ -3438,6 +3750,7 @@ function drawEnemies(scroll) {
     enemyFrame(sheet, frame, x, y, enemy.face, elapsed < enemy.flashUntil)
   }
   if (heliBoss) { drawBombs(scroll); drawHeli(scroll); return }
+  if (stage === 3) { drawPunkBoss(scroll); return }
   const x = boss.x-scroll
   if (boss.hp <= 0 || x < -90 || x > width+90) return
   const warning = players.some((p) => p.x > bossArena) && boss.delay <= .36
@@ -3591,6 +3904,7 @@ function drawWeatherGrade() {
   ctx.restore()
 }
 function render() {
+  if (galleryStage) { renderGallery(); return }
   ctx.save()
   ctx.scale(pixelScale,pixelScale)
   renderWorld()
@@ -3864,14 +4178,16 @@ function drawStage3Background() {
   const offset=camera*.082
   for(let i=Math.floor(offset/layerW), x=i*layerW-offset; x<width; i++, x+=layerW){
     const left=Math.round(x), w=Math.round(x+layerW)-left+1
-    if(i%2===0) ctx.drawImage(img,left,0,w,layerH)
-    else {
+    const espelhado = i % 2 !== 0
+    if (espelhado) {
       ctx.save()
       ctx.translate(left+w,0)
       ctx.scale(-1,1)
-      ctx.drawImage(img,0,0,w,layerH)
-      ctx.restore()
     }
+    const xArte = espelhado ? 0 : left
+    ctx.drawImage(img,xArte,0,w,layerH)
+    drawCityWindows(ctx,img,xArte,0,w,layerH,elapsed)
+    if (espelhado) ctx.restore()
   }
 }
 function drawStage3Middle() {
@@ -3880,26 +4196,52 @@ function drawStage3Middle() {
   const offset=((camera*.28)%tileW+tileW)%tileW
   for(let x=-offset;x<width;x+=tileW) ctx.drawImage(img,Math.round(x),30,tileW,layerH)
 }
+const stage3Lights = []
+let stage3ParkContext
+const stage3FrontTop = 10, stage3FrontHeight = 260, stage3SidewalkSplit = 625
+function addStage3Lamps(lamps, left, layerWidth) {
+  for (const [px, py, intensidade] of lamps) {
+    const x = left + px / 2172 * layerWidth
+    const y = stage3FrontTop + py / 724 * stage3FrontHeight
+    if (x < -posteAlcance || x > width + posteAlcance) continue
+    stage3Lights.push({ x, y, intensidade })
+  }
+}
 function drawStage3Foreground() {
-  const source=sprites.areiaoFront, layerH=260, tileW=layerH*source.width/source.height
-  const {upper}=phase3LayerParts(source,625), upperH=layerH*upper.height/source.height
+  stage3Lights.length = 0
+  const source=sprites.areiaoFront, layerH=stage3FrontHeight, tileW=layerH*source.width/source.height
+  const {upper}=phase3LayerParts(source,stage3SidewalkSplit), upperH=layerH*upper.height/source.height
   const offset=((camera*.82)%tileW+tileW)%tileW
   // Árvores e grade mantêm o parallax frontal; a calçada é desenhada separadamente na velocidade do mundo.
-  for(let x=-offset;x<width;x+=tileW)
-    ctx.drawImage(upper,Math.round(x),10,tileW,upperH)
+  for(let x=-offset-tileW;x<width+posteAlcance;x+=tileW) {
+    const left = Math.round(x)
+    if (left + tileW > 0 && left < width) ctx.drawImage(upper,left,stage3FrontTop,tileW,upperH)
+    addStage3Lamps(fase3.lamps.tile, left, tileW)
+  }
   // A entrada fica no trecho final da fase, com o portão no lado direito da arte; a calçada contínua segue por baixo.
   const gate=phase3LayerImage(sprites.areiaoGate,'landmark')
   const gateTileW=layerH*gate.width/gate.height
   const gateCenter=gateTileW*.77
   // Compensa o parallax na arena para o centro do portão ficar atrás do chefe durante o confronto.
-  const gateWorldX=boss.x-(bossArena-walkLead())*.18-gateCenter
-  ctx.drawImage(gate,Math.round(gateWorldX-camera*.82),10,gateTileW,layerH)
+  const gateWorldX=bossHomeX-(bossArena-walkLead())*.18-gateCenter
+  const gateLeft = Math.round(gateWorldX-camera*.82)
+  ctx.drawImage(gate,gateLeft,stage3FrontTop,gateTileW,layerH)
+  // O portão cobre a faixa comum. Suas quatro luminárias tomam o lugar das que ficaram atrás.
+  const edge = gateTileW * 72 / gate.width
+  for (let i = stage3Lights.length - 1; i >= 0; i--) {
+    const { x } = stage3Lights[i]
+    if (x > gateLeft + edge && x < gateLeft + gateTileW - edge) stage3Lights.splice(i, 1)
+  }
+  addStage3Lamps(fase3.lamps.gate, gateLeft, gateTileW)
+}
+function stage3SidewalkY() {
+  return stage3FrontTop + stage3FrontHeight * stage3SidewalkSplit / sprites.areiaoFront.height
 }
 function drawStage3Sidewalk() {
-  const source=sprites.areiaoFront, layerH=260, tileW=layerH*source.width/source.height
-  const {sidewalk}=phase3LayerParts(source,625)
+  const source=sprites.areiaoFront, layerH=stage3FrontHeight, tileW=layerH*source.width/source.height
+  const {sidewalk}=phase3LayerParts(source,stage3SidewalkSplit)
   const sidewalkH=layerH*sidewalk.height/source.height
-  const sidewalkY=10+layerH*625/source.height
+  const sidewalkY=stage3SidewalkY()
   const offset=((camera%tileW)+tileW)%tileW
   for(let x=-offset;x<width;x+=tileW)
     ctx.drawImage(sidewalk,Math.round(x),sidewalkY,tileW,sidewalkH)
@@ -3908,7 +4250,7 @@ function drawStage3Sidewalk() {
 // Elas passam por cima dos personagens no desenho, deixando claro que eles seguem atrás dos carros.
 function drawStage3Cars() {
   const baseY = groundY + 27
-  const carScale = 1.32
+  const carScale = 1.32 * .95   // 5% menores que antes
   for (const { sheet, x, flip } of fase3.parkedCars) {
     const img = sprites[sheet]
     const sourceW = img.width / pixelScale, w = sourceW * carScale, h = img.height / pixelScale * carScale
@@ -3968,8 +4310,12 @@ function drawPlayer(p) {
 }
 function renderWorld() {
   const scroll = Math.round(camera)
+  if (stage === 3) {
+    drawStage3Background()
+    drawStage3Park(scroll)
+    return
+  }
   if (stage === 2) drawStage2Background()
-  else if (stage === 3) { drawStage3Background(); drawStage3Middle() }
   else {
     const bgWidth = Math.round(height * sprites.bg.width / sprites.bg.height)
     const scaledWidth = Math.max(640,bgWidth)
@@ -3978,8 +4324,41 @@ function renderWorld() {
     drawSmoke(shift)
     if (heliBoss) drawFarHeli()
   }
+  drawWorldObjects(scroll)
+}
+
+function drawStage3Park(scroll) {
+  // A cidade fica no canvas principal. O parque é composto à parte para preservar o céu nos vãos das árvores.
+  stage3ParkContext ??= document.createElement('canvas').getContext('2d')
+  const camada = stage3ParkContext.canvas
+  if (camada.width !== game.width) camada.width = game.width
+  if (camada.height !== game.height) camada.height = game.height
+  const tela = ctx
+  ctx = stage3ParkContext
+  ctx.save()
+  try {
+    ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0)
+    ctx.imageSmoothingEnabled = false
+    ctx.clearRect(0, 0, width, height)
+    drawStage3Middle()
+    drawWorldObjects(scroll)
+    const topoPiso = stage3SidewalkY()
+    drawNightShade(ctx, stage3Lights, width, height, topoPiso)
+    drawLampSpill(ctx, stage3Lights, topoPiso)
+  } finally {
+    ctx.restore()
+    ctx = tela
+  }
+  ctx.drawImage(camada, 0, 0, width, height)
+}
+
+function drawWorldObjects(scroll) {
   for (const [x,y,w,invisible] of platforms) if (!invisible) terrain(x,y,w,scroll)
-  if (stage === 3) { drawStage3Foreground(); drawStage3Sidewalk() }
+  if (stage === 3) {
+    drawStage3Foreground()
+    drawStage3Sidewalk()
+    drawLampLights(ctx, stage3Lights, stage3SidewalkY(), elapsed)
+  }
   for (const m of movers) drawMover(m,scroll)
   for (const checkpoint of checkpoints) marker(checkpoint,groundY,scroll,false,respawnX>=checkpoint)
   marker(goal,groundY,scroll,true,finish)
@@ -4077,6 +4456,169 @@ function renderPlayerHud() {
   }
   hudScore = score
 }
+// ---- Fase 3.1 · Interior do Areião: a galeria de tiro do Codex (park-gallery-*.js) dentro da tela e do HUD do jogo ----
+// O motor (createGallery) e o desenho (createGalleryRenderer) são os do Codex. Aqui ficam só as ligações com o resto do jogo: entrada pelo nosso
+// mapeamento de controles (OPÇÕES), HUD de retrato/medalhas/pontos/barra do chefe, pausa, fim de jogo (FIM DE JOGO + continues) e final de fase
+// (ESTÁGIO CONCLUÍDO + cacos de vidro). Um jogador só; o herói é sempre o soldado das folhas assets/fase3.1/operador-*.
+let galAimOff = null   // mira = posição do personagem + este deslocamento (a mira anda junto com o personagem)
+let gal = null, galRender = null, galOver = false, galNotice = '', galRollHeld = false, galSwapHeld = false, galSwapPad = false
+const galBossOnly = new URLSearchParams(location.search).has('boss')   // ?boss: só a área do chefe (teste)
+const weaponHud = select('#weapon-hud')
+function gallerySound(name) {
+  switch (name) {
+    case 'carabina': playShotSound(); break
+    case 'dispersora': sfx.play('droneShot', { volume: 1.4 }); break
+    case 'switch': sfx.play('checkpoint', { volume: .5 }); break
+    case 'break': sfx.play('droneBlast', { volume: .8 }); break
+    case 'power': sfx.play('powerUp'); break
+    case 'hurt': playDeathSound(!!gal && gal.game.player.lives <= 0); break
+    case 'enemy': sfx.play('patrolShot', { volume: .8 }); break
+    case 'boss': sfx.play('bossDown'); break
+    // 'win': o ESTÁGIO CONCLUÍDO já toca a vitória
+  }
+}
+// FX do jogo na galeria: teleporte na entrada dos inimigos e faísca no acerto (a fumaça e o clarão do cano saem em updateGallery)
+let galFiring = false
+function galleryEvent(type, data) {
+  if (!gal) return
+  const travel = galleryTravel(gal.game)
+  if (type === 'spawn') {
+    const e = data.enemy, point = gallerySceneryActor(e.x, galleryGround(e.depth), travel)
+    if (point) gameFx.blink({ x: point.x, floor: point.y })
+  } else if (type === 'hit' && data.target.depth !== undefined && galleryEnemyBox(data.target)) {
+    const t = data.target
+    if (!['skater', 'beat', 'grafite', 'blindado', 'punk'].includes(t.type)) return
+    const point = gallerySceneryActor(t.x, galleryGround(t.depth), travel)
+    if (point) gameFx.hit({ x: data.x, y: data.y, floor: point.y, dx: gal.game.player.face })
+  }
+}
+function newGalleryRun(carry = {}) {
+  gal = createGallery({ carry, sound: gallerySound, onEvent: galleryEvent })
+  gal.start(galBossOnly)
+  galAimOff = null
+  galOver = false
+  galNotice = ''
+}
+function resetGallery() {
+  gameFx.clear()
+  outSeq = null
+  finish = false
+  hideGameOver()
+  notice.hidden = true
+  bossHud.hidden = true
+  keys.clear()
+  newGalleryRun()
+  players[0].lives = maxLives
+  players[0].fall = null
+  score = 0
+}
+document.body.toggleAttribute('data-gallery', galleryStage)
+if (galleryStage) {
+  let carry = {}
+  try { carry = JSON.parse(sessionStorage.getItem('bulletz.galleryCarry') || '{}') || {}; sessionStorage.removeItem('bulletz.galleryCarry') } catch {}   // vidas e pontos da Fase 3
+  for (const code of ['KeyQ', 'ShiftLeft', 'ShiftRight']) keyboard.add(code)   // Q troca de arma; Shift também dá cambalhota
+  newGalleryRun(carry)
+}
+// Entrada da galeria: SEM atirar, WASD (e as setas) movem o personagem (A/D andam, S agacha, W dá um passo para o fundo do parque) e a mira fica
+// ancorada nele (mantém o mesmo deslocamento e acompanha o personagem). ATIRANDO (G), o personagem fica parado e WASD move a mira pela tela;
+// só as setas ↓ e ↑ ainda agacham e dão o passo. Espaço/Shift = cambalhota, Q troca a arma. Sem mouse e sem mira automática.
+// No controle: analógico esquerdo anda e o direito mira.
+function anchorGalleryAim() {
+  if (!gal || !galAimOff) return
+  const pp = gal.game.player
+  gal.setAim(pp.x + galAimOff.x, pp.y + galAimOff.y)
+}
+function readGalleryInput(dt) {
+  const cs = controlSets[0]
+  const pad = readPad(dt)
+  if (pad.restart) { openMenu(); return null }
+  const raw = assignPads(controlConfig, connectedPads())[0]
+  const axis = (v) => Math.abs(v || 0) < .2 ? 0 : v
+  const rollKey = keys.has('Space') || keys.has('ShiftLeft') || keys.has('ShiftRight')
+  const swapKey = keys.has('KeyQ'), swapButton = !!raw?.buttons[3]?.pressed
+  const firing = active(...cs.fire) || pad.fire
+  const walk = (code) => !firing && keys.has(code)   // WASD só anda quando não está atirando
+  const input = {
+    move: (Number(keys.has('ArrowRight') || walk('KeyD')) - Number(keys.has('ArrowLeft') || walk('KeyA'))) || pad.direction,
+    forward: keys.has('ArrowUp') || walk('KeyW') || !!raw?.buttons[12]?.pressed || axis(raw?.axes[1]) < -.4,
+    duck: keys.has('ArrowDown') || walk('KeyS') || pad.crouch,
+    roll: (rollKey && !galRollHeld) || pad.jump,
+    swap: (swapKey && !galSwapHeld) || (swapButton && !galSwapPad),
+    fire: firing
+  }
+  galFiring = firing
+  galRollHeld = rollKey
+  galSwapHeld = swapKey
+  galSwapPad = swapButton
+  const pp = gal.game.player
+  if (!galAimOff) galAimOff = { x: gal.aim.x - pp.x, y: gal.aim.y - pp.y }
+  const ax = (firing ? Number(keys.has('KeyD')) - Number(keys.has('KeyA')) : 0) || axis(raw?.axes[2])
+  const ay = (firing ? Number(keys.has('KeyS')) - Number(keys.has('KeyW')) : 0) || axis(raw?.axes[3])
+  if (ax || ay) {
+    gal.setAim(pp.x + galAimOff.x + ax * 190 * dt, pp.y + galAimOff.y + ay * 190 * dt)
+    galAimOff = { x: gal.aim.x - pp.x, y: gal.aim.y - pp.y }   // já cortado pelas bordas da tela
+  } else anchorGalleryAim()
+  return input
+}
+function syncGalleryHud(g) {
+  const hero = players[0]
+  hero.lives = g.player.lives
+  hero.fall = g.player.hurt > 0 ? { age: .3 - g.player.hurt, belowMap: false } : null   // o retrato faz a careta de dor quando leva um tiro
+  score = g.score
+  const room = galleryRooms[g.room]
+  progressText.textContent = `ÁREA ${g.room + 1}/${galleryRooms.length} · ONDA ${g.wave + 1}/${room.waves.length}`
+  if (weaponHud) {
+    weaponHud.hidden = false
+    weaponHud.textContent = galleryWeapons[g.weapon].name + (g.boost > 0 ? ` · ⚡ ${Math.ceil(g.boost)}S` : '')
+  }
+  const boss = g.enemies.find((e) => e.type === 'punk' && e.hp > 0)
+  bossHud.hidden = !boss
+  if (boss) {
+    bossMeter.max = boss.maxHp
+    bossMeter.value = boss.hp
+    bossHud.firstChild.textContent = boss.hp > boss.maxHp / 2 ? 'ROBÔ COMANDANTE ' : 'COMANDANTE · FÚRIA '
+  }
+  if (g.noticeTime > 0) { if (g.notice !== galNotice) { galNotice = g.notice; announce(g.notice, Math.min(1.8, g.noticeTime)) } }
+  else galNotice = ''
+}
+function updateGallery(dt) {
+  elapsed += dt
+  if (elapsed > noticeUntil) notice.hidden = true
+  const g = gal.game
+  if (!gameOverScreen.hidden) { menuPadInput(readPad(dt)); gameFx.update(dt); return }
+  if (outSeq) updateStageOut(dt)   // ESTÁGIO CONCLUÍDO, cacos de vidro e a volta à tela inicial (anda o gameFx por conta própria)
+  else {
+    gameFx.update(dt)
+    const input = readGalleryInput(dt)
+    if (input) {   // dois passos curtos mantêm os tiros e a esquiva estáveis quando o FPS cai
+      gal.step(dt / 2, input)
+      gal.step(dt / 2, { ...input, roll: false, swap: false })
+      anchorGalleryAim()   // o personagem andou: a mira vai junto
+    }
+  }
+  // clarão, fumaça e cápsulas saem da ponta do cano (muzzle-smg do jogo), enquanto o tiro está apertado
+  const pl = g.player
+  const shooting = galFiring && !outSeq && g.mode === 'play' && !g.advance && pl.lives > 0 && pl.roll <= 0
+  gameFx.muzzle(shooting ? { x: pl.x + pl.face * (pl.duck ? 16 : 28), floor: pl.y, height: pl.duck ? 17 : 68, flip: pl.face < 0, scale: .8, casingFloor: -.5 } : null, 0)
+  syncGalleryHud(g)
+  if (g.mode === 'over' && !galOver) { galOver = true; showGameOver() }
+  if (g.mode === 'win' && !outSeq) { finish = true; outSeq = { t: 0, banner: false, wiped: false, pause: 1.2 } }
+}
+function renderGallery() {
+  if (!galRender) return   // a arte ainda está carregando (a tela de CARREGANDO cobre)
+  ctx.save()
+  galRender(gal.game, gal.aim, { hud: false })   // o desenho põe a própria escala (2x); o HUD é o do jogo
+  ctx.restore()
+  ctx.save()
+  ctx.scale(pixelScale, pixelScale)
+  gameFx.draw(ctx, 0)   // faixa ESTÁGIO CONCLUÍDO
+  if (outSeq && outSeq.wiped) {   // a tela fecha em cacos de vidro; quando ele estoura, por baixo só há escuro
+    if (gameFx.wipeTime > 1.5) { ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, width, height) }
+    gameFx.drawWipe(ctx, width, height)
+  }
+  ctx.restore()
+}
+
 function tick(now) {
   if (disposed) return
   const dt = last ? Math.min((now-last)/1000,.033) : 0
@@ -4103,14 +4645,15 @@ Promise.all([
       loadImage('fofaoFall','assets/fofao/queda.png'),
       loadImage('chapolimRun','assets/chapolim/corrida.png'), loadImage('chapolimAttack','assets/chapolim/ataque.png'), loadImage('chapolimFall','assets/chapolim/queda.png'), loadImage('chapolimJump','assets/chapolim/salto.png')] : []),
     ...fase21.wheels.map((wheel, i) => loadImage('wheel' + (i + 1),'assets/fase2/rodas/' + wheel.file))
-  ] : stage === 3 ? [
+  ] : galleryStage ? [] : stage === 3 ? [
     loadImage('areiaoSky','assets/fase3/ceu-goiania-noite.png?v=6'),
     loadImage('areiaoMiddle','assets/fase3/parque-areiao-arvores.png'),
     loadImage('areiaoFront','assets/fase3/parque-areiao-faixa-tile.png'),
     loadImage('areiaoGate','assets/fase3/parque-areiao-portao.png'),
     loadImage('car08','assets/fase2/carros/carro-08.webp'),
     loadImage('car09','assets/fase2/carros/carro-09.webp'),
-    loadImage('car11','assets/fase2/carros/carro-11.webp')
+    loadImage('car11','assets/fase2/carros/carro-11.webp'),
+    ...Object.entries(sprites3).map(([key, t]) => loadImage(key, 'assets/fase3/inimigos/' + t.file + '?v=2'))
   ] : [loadImage('bg','assets/cidade.webp'),
     loadImage('heliBody','assets/boss-heli/corpo.png?v=7'), loadImage('heliWreck','assets/boss-heli/destruido.png?v=2'),
     ...[1,2,3,4,5].flatMap(n => [loadImage('heliRotor' + n,'assets/boss-heli/rotor' + n + '.png?v=3'), loadImage('heliTail' + n,'assets/boss-heli/cauda' + n + '.png?v=4')])]),
@@ -4129,7 +4672,8 @@ Promise.all([
   ...cssImageUrls().map(preloadUrl),
   ...['iniciar', 'continuar', 'reiniciar', 'botao-continuar', 'botao-sair', 'opcoes'].map((n) => preloadUrl('assets/botoes/' + n + '-contorno.png?v=3')),
   ...[...new Set(Object.values(portraitSources))].map((n) => preloadUrl('assets/selecionar/' + n + '.png?v=2')),
-  trackLoad(document.fonts ? document.fonts.ready : Promise.resolve())
+  trackLoad(document.fonts ? document.fonts.ready : Promise.resolve()),
+  ...(galleryStage ? [trackLoad(createGalleryRenderer(game).then((draw) => { galRender = draw }))] : [])   // cenário e sprites da galeria
 ]).then(() => {
   updateMovers()
   let autostart = null
@@ -4167,6 +4711,7 @@ Promise.all([
     window.bulletz = {
       get player() { return players[0] }, players, enemies, boss, movers, pickups, powerUps, droneExplosions, platforms, waveState, suspension,
       get finish() { return finish },
+      get gallery() { return gal },   // Fase 3.1: motor da galeria (aim, game.player…)
       get endSeq() { return endSeq },
       get outSeq() { return outSeq },
       get convoy() { return convoy },
@@ -4179,7 +4724,7 @@ Promise.all([
       get lives() { return players[0].lives }, set lives(v) { for (const p of players) p.lives = v },
       get weather() { return weather }, set weather(v) { weather = v },
       get rain() { return rainAmount },
-      controlSets, controlConfig, meleeNav, mapFrame, spriteHidden, get fx() { return gameFx }, get roadSpeed() { return roadSpeed }, get camera2() { return camera },
+      enemyShots, controlSets, controlConfig, meleeNav, mapFrame, spriteHidden, get fx() { return gameFx }, get roadSpeed() { return roadSpeed }, get camera2() { return camera },
       get storm() { return storm }, get waveIndex() { return waveState.index },
       setWave(i) { waveState.index = i; rainAmount = rainByWave[Math.min(i, rainByWave.length - 1)]; weather = weatherByWave[Math.min(i, weatherByWave.length - 1)] },
       get god() { return players[0].inv > 1e5 }, set god(v) { for (const p of players) p.inv = v ? 1e9 : 0 },

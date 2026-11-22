@@ -1,0 +1,32 @@
+:root { color-scheme: dark; background: #090611; color: #f5ddbd; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; }
+.gallery { width: min(1100px, 100vw, calc((100dvh - 80px) * 16 / 9)); padding: 8px; }
+.gallery-stage { position: relative; overflow: hidden; border: 1px solid #65435f; background: #171029; aspect-ratio: 16/9; box-shadow: 0 15px 60px #0009; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: none; }
+.gallery-hud { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; align-items: start; gap: 12px; padding: 9px 12px; background: linear-gradient(#10081de8, #10081d00); pointer-events: none; }
+.gallery-hud strong, .gallery-hud small { display: block; text-shadow: 1px 2px #150719; font: 800 clamp(9px, 1.8vw, 16px) ui-monospace, monospace; }
+.gallery-hud small { color: #dfb88e; font-size: clamp(8px, 1.25vw, 12px); margin-top: 3px; }
+.gallery-status { margin-inline-start: auto; text-align: right; }
+.gallery-hud button { pointer-events: auto; padding: 4px 9px; }
+.gallery-overlay { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #17091bd6, #07040bec); }
+.gallery-panel { width: min(80%, 520px); text-align: center; }
+.gallery-panel img { display: block; margin: 0 auto; width: min(40%, 184px); aspect-ratio: 3/2; object-fit: contain; }
+@media (max-height: 520px), (max-width: 620px) { .gallery-panel img { display: none; } }
+.gallery-kicker { color: #f5a461; font: 800 clamp(9px, 1.6vw, 14px) ui-monospace, monospace; letter-spacing: .16em; margin: 0; }
+.gallery-panel h1 { margin: .22em 0; color: #ffd09b; font: 900 clamp(16px, 4vw, 38px) ui-monospace, monospace; text-shadow: 2px 3px #55233b; }
+.gallery-panel p:not(.gallery-kicker) { margin: .7em auto; font-size: clamp(11px, 1.8vw, 15px); }
+button { border: 1px solid #bd795a; background: #271329; color: #ffd29d; padding: 8px 14px; font: inherit; font-weight: 800; cursor: pointer; }
+button:focus-visible, button:hover { outline: 2px solid #ffe2ad; background: #55304b; }
+button:disabled { opacity: .55; cursor: wait; }
+#gallery-action { background: #c7753d; color: #190c16; font-weight: 900; }
+.gallery-panel a { color: #ecd3b9; display: block; width: fit-content; margin: 9px auto 0; font-size: clamp(10px, 1.5vw, 14px); }
+.gallery-controls { margin: 10px 0 0; text-align: center; font-size: clamp(10px, 1.45vw, 13px); line-height: 1.45; }
+kbd { font: 700 .95em ui-monospace, monospace; color: #ffd09b; }
+.gallery-touch { position: absolute; z-index: 1; inset: auto 7px 7px; display: flex; justify-content: space-between; pointer-events: none; }
+.gallery-touch button { pointer-events: auto; touch-action: none; min-width: 36px; min-height: 33px; padding: 4px 8px; opacity: .85; }
+@media (pointer: coarse) {
+  .gallery { width: min(100vw, calc((100dvh - 48px) * 16 / 9)); }
+  .gallery-controls { font-size: 10px; }
+}

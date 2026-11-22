@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Bulletz · Parque Areião</title>
+  <link rel="stylesheet" href="park-gallery.css?v=1">
+</head>
+<body>
+  <main class="gallery">
+    <section class="gallery-stage" aria-label="Fase 3.1, interior do Parque Areião">
+      <canvas id="gallery-game" width="960" height="540" aria-label="Área de combate. A e D movem o personagem. As setas movem a mira."></canvas>
+      <div id="gallery-hud" class="gallery-hud" hidden>
+        <div><strong id="gallery-room"></strong><small id="gallery-wave"></small></div>
+        <div class="gallery-status"><strong id="gallery-score"></strong><small id="gallery-weapon"></small></div>
+        <button id="gallery-pause" type="button" aria-label="Pausar">Ⅱ</button>
+      </div>
+      <div id="gallery-overlay" class="gallery-overlay">
+        <div class="gallery-panel">
+          <img src="assets/logo-bulletz.png" alt="Bulletz">
+          <p class="gallery-kicker">FASE 3.1</p>
+          <h1 id="gallery-title">INTERIOR DO AREIÃO</h1>
+          <p id="gallery-detail" role="status">Carregando o parque…</p>
+          <button id="gallery-action" type="button" disabled>Entrar no parque</button>
+          <a id="gallery-back" href="index.html">Menu do Bulletz</a>
+        </div>
+      </div>
+      <div id="gallery-touch" class="gallery-touch" aria-label="Controles de toque" hidden>
+        <div><button type="button" data-input="left" aria-label="Mover à esquerda">◀</button>
+          <button type="button" data-input="right" aria-label="Mover à direita">▶</button></div>
+        <div><button type="button" data-input="duck" aria-label="Agachar">▼</button>
+          <button type="button" data-input="roll" aria-label="Cambalhota">↠</button>
+          <button type="button" data-input="swap" aria-label="Trocar arma">Q</button></div>
+      </div>
+    </section>
+    <p class="gallery-controls"><kbd>A</kbd> <kbd>D</kbd> mover · <kbd>W</kbd> <kbd>S</kbd> profundidade e agachar · <kbd>Espaço</kbd> ou <kbd>Shift</kbd> dar cambalhota · <kbd>Q</kbd> trocar arma<br>Mire com o mouse ou as setas e dispare com o clique ou <kbd>G</kbd>. No toque, segure no cenário para mirar e atirar.</p>
+  </main>
+  <script type="module" src="park-gallery.js?v=5"></script>
+</body>
+</html>
