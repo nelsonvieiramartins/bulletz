@@ -6,7 +6,7 @@ import { loadControls, saveControls, effectiveKeys, keyLabel, assignPads, bindin
 import { createOptions } from './opcoes.js'
 import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=25'
 import { sceneryActor as gallerySceneryActor, sceneTravel as galleryTravel } from './park-gallery-scenery.js?v=13'
-import { createGalleryRenderer } from './park-gallery-render.js?v=27'
+import { createGalleryRenderer } from './park-gallery-render.js?v=29'
 import { fase2 } from './fase2.js?v=3'
 import { fase21 } from './fase21.js?v=2'
 import { fase3, sprites3 } from './fase3.js?v=10'

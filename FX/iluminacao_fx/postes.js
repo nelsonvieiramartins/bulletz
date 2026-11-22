@@ -106,11 +106,11 @@ export function drawNightShade(ctx, postes, largura, altura, topoPiso) {
     ])
   }
   sombra.globalCompositeOperation = 'destination-out'
-  for (const { x, y, intensidade } of postes) {
+  for (const { x, y, intensidade, escala = 1 } of postes) {
     const centroY = y + (topoPiso - y) * .56
-    const raioY = posteAlcance * 1.1
+    const raioX = posteAlcance * escala, raioY = posteAlcance * 1.1 * escala
     sombra.globalAlpha = intensidade
-    sombra.drawImage(aberturaDoPoste, x - posteAlcance, centroY - raioY, posteAlcance * 2, raioY * 2)
+    sombra.drawImage(aberturaDoPoste, x - raioX, centroY - raioY, raioX * 2, raioY * 2)
   }
   // Escurece apenas os pixels já cobertos pela camada do parque, inclusive nas bordas das copas.
   ctx.save()
@@ -120,15 +120,15 @@ export function drawNightShade(ctx, postes, largura, altura, topoPiso) {
 }
 
 // Dois planos: luz junto à luminária e poça de luz sobre a calçada.
-export function drawLampLights(ctx, postes, topoPiso, tempo, comPiso = true) {   // comPiso = false: só a luz da lâmpada, sem a poça de luz no chão
+export function drawLampLights(ctx, postes, topoPiso, tempo, comPiso = true) {   // cada poste pode ter 'escala' (1 = tamanho original)   // comPiso = false: só a luz da lâmpada, sem a poça de luz no chão
   if (!postes.length) return
   const piso = comPiso ? mapaDoPiso() : null
   ctx.save()
   ctx.globalCompositeOperation = 'screen'
-  for (const { x, y, intensidade } of postes) {
+  for (const { x, y, intensidade, escala = 1 } of postes) {
     const pulso = intensidade * (.95 + .034 * Math.sin(tempo * 2.1 + y + x * .009))
     ctx.globalAlpha = pulso
-    halo(ctx, x, y, 56, [
+    halo(ctx, x, y, 56 * escala, [
       [0, 'rgba(255, 242, 202, .47)'],
       [.17, 'rgba(255, 186, 89, .27)'],
       [.48, 'rgba(255, 133, 64, .10)'],

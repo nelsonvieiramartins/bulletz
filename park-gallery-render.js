@@ -1,5 +1,5 @@
 import { PARK_VIEW, WIDTH, HEIGHT, DEATH_TIME, PLAYER_ROLL_TIME, ROBOT_ROLL_TIME, enemyBox, propBox, ground, weapons } from './park-gallery-core.js?v=25'
-import { drawLampLights, drawNightShade } from './FX/iluminacao_fx/postes.js?v=6'   // a iluminação dos postes do jogo
+import { drawLampLights, drawNightShade } from './FX/iluminacao_fx/postes.js?v=7'   // a iluminação dos postes do jogo
 import { createParkScenery, sceneCamera, sceneTravel, sceneryActor, sceneryFiles, WAVE_DISTANCE } from './park-gallery-scenery.js?v=13'
 
 const spriteFiles = {
@@ -224,11 +224,14 @@ export async function createGalleryRenderer(canvas) {
     const camera = sceneCamera(game)
     const movement = sceneTravel(game)
     drawScenery(ctx, camera)
+    // os postes da frente iluminam mais (e pegam mais nos personagens); os do fundo são fracos
+    const lampPower = l => Math.min(1, .22 + .85 * Math.pow(Math.min(1, l.k), 1.15))
+    const lampSize = l => Math.max(.4, l.k) * 1.55   // o halo acompanha o tamanho do poste na perspectiva e ficou maior que o original
     // Noite: escurece o parque e deixa claro o alcance de cada poste (a luz acende por cima, depois dos personagens)
     const lamps = drawScenery.lamps(camera)
     if (lamps.length) {
       // noite mais fechada: duas passadas da sombra (a segunda mais leve); só os postes iluminam
-      const night = lamps.map(l => ({ x: l.x, y: (l.y - .56 * HEIGHT) / .44, intensidade: l.intensidade * Math.min(1, l.k * 1.5) }))
+      const night = lamps.map(l => ({ x: l.x, y: (l.y - .56 * HEIGHT) / .44, intensidade: lampPower(l), escala: lampSize(l) }))
       for (const alpha of [1, .55]) {
         ctx.save()
         ctx.globalAlpha = alpha
@@ -271,11 +274,8 @@ export async function createGalleryRenderer(canvas) {
     ctx.fillStyle = 'rgba(6, 8, 25, .20)'   // véu da noite sobre personagens e objetos; só a luz dos postes (abaixo) clareia
     ctx.fillRect(0, 0, WIDTH, HEIGHT)
     for (const l of lamps) {   // luz do poste e poça de luz no chão, do tamanho de cada poste
-      ctx.save()
-      ctx.translate(l.x, l.base); ctx.scale(l.k, l.k); ctx.translate(-l.x, -l.base)
-      const lamp = [{ x: l.x, y: l.y, intensidade: l.intensidade }]
+      const lamp = [{ x: l.x, y: l.y, intensidade: lampPower(l), escala: lampSize(l) }]
       drawLampLights(ctx, lamp, l.base - 14, game.clock, false)   // só a luz da lâmpada: sem poça de luz nem reflexo no chão
-      ctx.restore()
     }
     for (const b of game.bombs) {
       if (b.age < 0) continue
