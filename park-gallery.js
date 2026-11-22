@@ -1,5 +1,5 @@
-import { WIDTH, HEIGHT, createGallery, rooms, weapons } from './park-gallery-core.js?v=24'
-import { createGalleryRenderer } from './park-gallery-render.js?v=25'
+import { WIDTH, HEIGHT, createGallery, rooms, weapons } from './park-gallery-core.js?v=25'
+import { createGalleryRenderer } from './park-gallery-render.js?v=27'
 
 const select = id => document.getElementById(id)
 const canvas = select('gallery-game')

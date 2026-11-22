@@ -259,7 +259,11 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
     p.roll = Math.max(0, p.roll - dt)
     const dir = input.move
     // a arma aponta sempre para o centro da tela: na metade esquerda para a direita e na metade direita para a esquerda
-    if (!p.roll && Math.abs(p.x - WIDTH / 2) > 3) p.face = p.x < WIDTH / 2 ? 1 : -1
+    // Atirando, se a mira passa para o lado oposto ao da arma, ele vira para o lado da mira; ao parar de atirar volta à regra do meio da tela
+    if (!p.roll) {
+      if (input.fire && Math.abs(aim.x - p.x) > 8) p.face = aim.x > p.x ? 1 : -1
+      else if (Math.abs(p.x - WIDTH / 2) > 3) p.face = p.x < WIDTH / 2 ? 1 : -1
+    }
     if (input.roll && p.rollCooldown <= 0) {
       p.roll = PLAYER_ROLL_TIME; p.rollCooldown = .85; p.rollDir = Math.sign(dir) || p.face
       p.inv = Math.max(p.inv, .33)

@@ -1,5 +1,5 @@
-import { PARK_VIEW, WIDTH, HEIGHT, DEATH_TIME, PLAYER_ROLL_TIME, ROBOT_ROLL_TIME, enemyBox, propBox, ground, weapons } from './park-gallery-core.js?v=24'
-import { drawLampLights, drawLampSpill, drawNightShade } from './FX/iluminacao_fx/postes.js?v=5'   // a iluminação dos postes do jogo
+import { PARK_VIEW, WIDTH, HEIGHT, DEATH_TIME, PLAYER_ROLL_TIME, ROBOT_ROLL_TIME, enemyBox, propBox, ground, weapons } from './park-gallery-core.js?v=25'
+import { drawLampLights, drawNightShade } from './FX/iluminacao_fx/postes.js?v=6'   // a iluminação dos postes do jogo
 import { createParkScenery, sceneCamera, sceneTravel, sceneryActor, sceneryFiles, WAVE_DISTANCE } from './park-gallery-scenery.js?v=13'
 
 const spriteFiles = {
@@ -227,10 +227,14 @@ export async function createGalleryRenderer(canvas) {
     // Noite: escurece o parque e deixa claro o alcance de cada poste (a luz acende por cima, depois dos personagens)
     const lamps = drawScenery.lamps(camera)
     if (lamps.length) {
-      ctx.save()
-      ctx.globalAlpha = .55
-      drawNightShade(ctx, lamps.map(l => ({ x: l.x, y: (l.base - 10 - .56 * HEIGHT) / .44, intensidade: l.intensidade * Math.min(1, l.k * 1.5) })), WIDTH, HEIGHT, HEIGHT)
-      ctx.restore()
+      // noite mais fechada: duas passadas da sombra (a segunda mais leve); só os postes iluminam
+      const night = lamps.map(l => ({ x: l.x, y: (l.y - .56 * HEIGHT) / .44, intensidade: l.intensidade * Math.min(1, l.k * 1.5) }))
+      for (const alpha of [1, .55]) {
+        ctx.save()
+        ctx.globalAlpha = alpha
+        drawNightShade(ctx, night, WIDTH, HEIGHT, HEIGHT)
+        ctx.restore()
+      }
     }
     // objetos do mapa do trecho de agora e, durante o avanço, os do próximo trecho chegando de longe (andam com o cenário)
     const incoming = (game.incoming || []).flatMap((list, i) => (list || [])
@@ -264,12 +268,13 @@ export async function createGalleryRenderer(canvas) {
       box(ctx, e.target.x - 1, e.target.floor - 3, 2, 5, low ? '#ffe183' : '#ffc6aa')
     }
     if (game.mode !== 'ready') drawHero(game.player, game)
+    ctx.fillStyle = 'rgba(6, 8, 25, .20)'   // véu da noite sobre personagens e objetos; só a luz dos postes (abaixo) clareia
+    ctx.fillRect(0, 0, WIDTH, HEIGHT)
     for (const l of lamps) {   // luz do poste e poça de luz no chão, do tamanho de cada poste
       ctx.save()
       ctx.translate(l.x, l.base); ctx.scale(l.k, l.k); ctx.translate(-l.x, -l.base)
       const lamp = [{ x: l.x, y: l.y, intensidade: l.intensidade }]
-      drawLampSpill(ctx, lamp, l.base - 12)
-      drawLampLights(ctx, lamp, l.base - 14, game.clock)
+      drawLampLights(ctx, lamp, l.base - 14, game.clock, false)   // só a luz da lâmpada: sem poça de luz nem reflexo no chão
       ctx.restore()
     }
     for (const b of game.bombs) {

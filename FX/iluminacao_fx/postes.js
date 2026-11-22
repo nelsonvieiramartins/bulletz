@@ -120,9 +120,9 @@ export function drawNightShade(ctx, postes, largura, altura, topoPiso) {
 }
 
 // Dois planos: luz junto à luminária e poça de luz sobre a calçada.
-export function drawLampLights(ctx, postes, topoPiso, tempo) {
+export function drawLampLights(ctx, postes, topoPiso, tempo, comPiso = true) {   // comPiso = false: só a luz da lâmpada, sem a poça de luz no chão
   if (!postes.length) return
-  const piso = mapaDoPiso()
+  const piso = comPiso ? mapaDoPiso() : null
   ctx.save()
   ctx.globalCompositeOperation = 'screen'
   for (const { x, y, intensidade } of postes) {
@@ -134,7 +134,7 @@ export function drawLampLights(ctx, postes, topoPiso, tempo) {
       [.48, 'rgba(255, 133, 64, .10)'],
       [1, 'rgba(255, 112, 39, 0)']
     ])
-    ctx.drawImage(piso, x - pisoCentro, topoPiso, pisoLargura, pisoAltura)
+    if (piso) ctx.drawImage(piso, x - pisoCentro, topoPiso, pisoLargura, pisoAltura)
   }
   ctx.restore()
 }

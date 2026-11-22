@@ -4,9 +4,9 @@ import { createGameFx } from './gamefx.js?v=15'
 import { applySpriteConfig } from './spriteconfig.js?v=2'
 import { loadControls, saveControls, effectiveKeys, keyLabel, assignPads, bindingValue } from './controles.js?v=2'
 import { createOptions } from './opcoes.js'
-import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=24'
+import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=25'
 import { sceneryActor as gallerySceneryActor, sceneTravel as galleryTravel } from './park-gallery-scenery.js?v=13'
-import { createGalleryRenderer } from './park-gallery-render.js?v=25'
+import { createGalleryRenderer } from './park-gallery-render.js?v=27'
 import { fase2 } from './fase2.js?v=3'
 import { fase21 } from './fase21.js?v=2'
 import { fase3, sprites3 } from './fase3.js?v=10'
@@ -4574,11 +4574,16 @@ function readGalleryInput(dt) {
   const pp = gal.game.player
   // A mira nasce na diagonal da frente da arma (cima e para o lado em que ela aponta); ao começar a atirar volta para essa diagonal
   // e, se o Operador cruza o meio da tela e a arma muda de lado, a mira vai junto para o novo lado.
-  const diagonal = () => ({ x: pp.face * 95, y: -143 })
-  if (!galAimOff) galAimOff = diagonal()
-  if (galFace && pp.face !== galFace) galAimOff = { x: -galAimOff.x, y: galAimOff.y }
-  galFace = pp.face
-  if (firing && !galWasFiring) galAimOff = diagonal()
+  const screenFace = Math.abs(pp.x - GAL_W / 2) > 3 ? (pp.x < GAL_W / 2 ? 1 : -1) : pp.face   // para onde a regra do meio da tela manda apontar
+  const diagonal = () => ({ x: screenFace * 95, y: -143 })
+  if (!galAimOff || (firing && !galWasFiring) || (galWasFiring && !firing)) {
+    // ao começar a atirar a mira vai para a diagonal da arma; ao parar de atirar ela volta sozinha para a regra do meio da tela
+    galAimOff = diagonal()
+    galFace = screenFace
+  } else {
+    if (!firing && galFace && pp.face !== galFace) galAimOff = { x: -galAimOff.x, y: galAimOff.y }   // cruzou o meio: a mira troca de lado junto
+    galFace = pp.face
+  }
   galWasFiring = firing
   const ax = (firing ? Number(keys.has('KeyD')) - Number(keys.has('KeyA')) : 0) || axis(raw?.axes[2])
   const ay = (firing ? Number(keys.has('KeyS')) - Number(keys.has('KeyW')) : 0) || axis(raw?.axes[3])
