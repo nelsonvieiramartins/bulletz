@@ -4460,6 +4460,7 @@ function renderPlayerHud() {
 // O motor (createGallery) e o desenho (createGalleryRenderer) são os do Codex. Aqui ficam só as ligações com o resto do jogo: entrada pelo nosso
 // mapeamento de controles (OPÇÕES), HUD de retrato/medalhas/pontos/barra do chefe, pausa, fim de jogo (FIM DE JOGO + continues) e final de fase
 // (ESTÁGIO CONCLUÍDO + cacos de vidro). Um jogador só; o herói é sempre o soldado das folhas assets/fase3.1/operador-*.
+let galFace = 0, galWasFiring = false
 let galAimOff = null   // mira = posição do personagem + este deslocamento (a mira anda junto com o personagem)
 let gal = null, galRender = null, galOver = false, galNotice = '', galRollHeld = false, galSwapHeld = false, galSwapPad = false
 const galBossOnly = new URLSearchParams(location.search).has('boss')   // ?boss: só a área do chefe (teste)
@@ -4504,6 +4505,8 @@ function newGalleryRun(carry = {}) {
   gal = createGallery({ carry, sound: gallerySound, onEvent: galleryEvent })
   gal.start(galBossOnly)
   galAimOff = null
+  galFace = 0
+  galWasFiring = false
   galOver = false
   galNotice = ''
 }
@@ -4540,7 +4543,11 @@ function setGalleryAim(x, y) {
 function anchorGalleryAim() {
   if (!gal || !galAimOff) return
   const pp = gal.game.player
-  setGalleryAim(pp.x + galAimOff.x, pp.y + galAimOff.y)
+  let x = pp.x + galAimOff.x
+  // Sem atirar, a mira que acompanha o personagem trava na linha do meio da tela: só atravessa quando o Operador cruza o meio e a arma troca de
+  // lado (aí ela passa para a diagonal do novo lado). Atirando, a mira é livre pela tela toda.
+  if (!galWasFiring) x = pp.face > 0 ? Math.min(x, GAL_W / 2) : Math.max(x, GAL_W / 2)
+  setGalleryAim(x, pp.y + galAimOff.y)
 }
 function readGalleryInput(dt) {
   const cs = controlSets[0]
@@ -4565,7 +4572,14 @@ function readGalleryInput(dt) {
   galSwapHeld = swapKey
   galSwapPad = swapButton
   const pp = gal.game.player
-  if (!galAimOff) galAimOff = { x: gal.aim.x - pp.x, y: gal.aim.y - pp.y }
+  // A mira nasce na diagonal da frente da arma (cima e para o lado em que ela aponta); ao começar a atirar volta para essa diagonal
+  // e, se o Operador cruza o meio da tela e a arma muda de lado, a mira vai junto para o novo lado.
+  const diagonal = () => ({ x: pp.face * 95, y: -143 })
+  if (!galAimOff) galAimOff = diagonal()
+  if (galFace && pp.face !== galFace) galAimOff = { x: -galAimOff.x, y: galAimOff.y }
+  galFace = pp.face
+  if (firing && !galWasFiring) galAimOff = diagonal()
+  galWasFiring = firing
   const ax = (firing ? Number(keys.has('KeyD')) - Number(keys.has('KeyA')) : 0) || axis(raw?.axes[2])
   const ay = (firing ? Number(keys.has('KeyS')) - Number(keys.has('KeyW')) : 0) || axis(raw?.axes[3])
   if (ax || ay) {
