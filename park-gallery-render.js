@@ -1,11 +1,12 @@
-import { WIDTH, HEIGHT, DEATH_TIME, PLAYER_ROLL_TIME, ROBOT_ROLL_TIME, enemyBox, propBox, ground, weapons } from './park-gallery-core.js?v=9'
+import { PARK_VIEW, WIDTH, HEIGHT, DEATH_TIME, PLAYER_ROLL_TIME, ROBOT_ROLL_TIME, enemyBox, propBox, ground, weapons } from './park-gallery-core.js?v=24'
 import { drawLampLights, drawLampSpill, drawNightShade } from './FX/iluminacao_fx/postes.js?v=5'   // a iluminação dos postes do jogo
-import { createParkScenery, sceneCamera, sceneTravel, sceneryActor, sceneryFiles } from './park-gallery-scenery.js?v=8'
+import { createParkScenery, sceneCamera, sceneTravel, sceneryActor, sceneryFiles, WAVE_DISTANCE } from './park-gallery-scenery.js?v=13'
 
 const spriteFiles = {
   run: 'operador-corrida', fire: 'operador-disparo', roll: 'operador-esquiva', fall: 'operador-queda',
   robot: 'robo-idle', robotFire: 'robo-disparo', robotRoll: 'robo-esquiva', robotDeath: 'robo-explosao'
 }
+const HERO_STRETCH = 1.12   // Operador um pouco esticado na vertical
 const WRECK_FADE_AFTER = 1.55
 const WRECK_DURATION = 2
 const spriteFrame = progress => Math.max(0, Math.min(7, Math.floor(progress * 8)))
@@ -21,7 +22,7 @@ export async function createGalleryRenderer(canvas) {
   }
   await Promise.all(Object.entries(paths).map(async ([key, path]) => {
     const image = new Image()
-    image.src = path + (sceneryFiles[key] ? '?v=4' : spriteFiles[key] ? '?v=5' : '')
+    image.src = path + (sceneryFiles[key] ? '?v=6' : spriteFiles[key] ? '?v=5' : '')
     await image.decode()
     images[key] = image
   }))
@@ -59,29 +60,91 @@ export async function createGalleryRenderer(canvas) {
   }
 
 
-  function atlas(sheet, frame, x, y, scale, face = 1) {
+  function atlas(sheet, frame, x, y, scale, face = 1, stretch = 1) {
     const size = 256
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y))
-    ctx.scale(scale * face, scale)
+    ctx.scale(scale * face, scale * stretch)
     ctx.drawImage(images[sheet], frame * size, 0, size, size, -108, -222, size, size)
     ctx.restore()
   }
 
 
   // Sombra do personagem: a própria silhueta do quadro, achatada e deitada no chão (sem cor nova ao pegar upgrade)
-  function silhouetteShadow(sheet, frame, x, y, scale, face = 1) {
+  function silhouetteShadow(sheet, frame, x, y, scale, face = 1, stretch = 1) {
     const size = 256
     ctx.save()
     ctx.translate(Math.round(x), Math.round(y))
-    ctx.transform(scale * face, 0, scale * face * .42, -scale * .17, 0, 0)
+    ctx.transform(scale * face, 0, scale * face * .42, -scale * stretch * .17, 0, 0)
     ctx.globalAlpha = .34
     ctx.filter = 'brightness(0) blur(2.5px)'   // mais difusa e mais leve
     ctx.drawImage(images[sheet], frame * size, 0, size, size, -108, -222, size, size)
     ctx.restore()
   }
 
+  // Caixa de cobertura em 3D: frente, lateral e tampo recebem as texturas das tábuas (caixa-faces.png: 4 variantes por nível de dano) e,
+  // quando quebra, vira a pilha de destroços. A lateral e o tampo são deformados para seguir a perspectiva da alameda.
+  function texturedFace(image, col, row, origin, u, v) {
+    const C = 192
+    ctx.save()
+    ctx.transform(u[0] / C, u[1] / C, v[0] / C, v[1] / C, origin[0], origin[1])
+    ctx.drawImage(image, col * C, row * C, C, C, 0, 0, C, C)
+    ctx.restore()
+  }
+
+  function drawCoverCrate(p, x, y, w, h) {
+    const d = 17, vx = WIDTH / 2
+    const base = y + h
+    const right = x + w / 2 < vx   // caixa à esquerda do centro: aparece a lateral direita; à direita, a esquerda
+    const bx0 = x + (vx - x) * .12, bx1 = x + w + (vx - x - w) * .12
+    const run = right ? -1 : 1
+    // sombra no chão: a pegada da caixa escurece o piso e se espalha um pouco para o lado oposto ao centro da alameda
+    ellipse(ctx, p.x + run * 7, base - d * .35, w * .70, d * 1.15, '#0a061266')
+    ellipse(ctx, p.x + run * 3, base - d * .3, w * .60, d * .85, '#07040d88')
+    if (p.hp <= 0) {   // destroços
+      const dw = w * 1.3, dh = dw * images['caixa-destrocos'].height / images['caixa-destrocos'].width
+      ctx.save()
+      ctx.imageSmoothingEnabled = true
+      ctx.drawImage(images['caixa-destrocos'], p.x - dw / 2, base - dh + 3, dw, dh)
+      ctx.restore()
+      return
+    }
+    ellipse(ctx, p.x, base - 1, w * .54, 3.2, '#040208aa')
+    const ratio = p.hp / 8
+    const row = ratio > .85 ? 0 : ratio > .6 ? 1 : ratio > .3 ? 2 : 3   // nível de dano
+    const tex = images['caixa-faces']
+    ctx.save()
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+    if (p.flash > 0) ctx.filter = 'brightness(1.55)'
+    const wood = '#5b2d12'   // miolo escuro: as rasgaduras do dano mostram madeira por dentro, não o cenário
+    poly(ctx, [[x, y], [x + w, y], [bx1, y - d], [bx0, y - d]], '#7b4720')
+    box(ctx, x, y, w, h, wood)
+    if (right) {   // lateral direita (vai para o fundo)
+      poly(ctx, [[x + w, y], [bx1, y - d], [bx1, base - d], [x + w, base]], wood)
+      texturedFace(tex, 1, row, [x + w, y], [bx1 - x - w, -d], [0, h])
+      poly(ctx, [[x + w, y], [bx1, y - d], [bx1, base - d], [x + w, base]], '#0a05103c')
+    } else {       // lateral esquerda
+      poly(ctx, [[x, y], [bx0, y - d], [bx0, base - d], [x, base]], wood)
+      texturedFace(tex, 1, row, [bx0, y - d], [x - bx0, d], [0, h])
+      poly(ctx, [[x, y], [bx0, y - d], [bx0, base - d], [x, base]], '#0a05103c')
+    }
+    // tampo: trapézio exato (a borda de trás é mais estreita), em faixas de 1 px para encaixar na frente e na lateral
+    const C = 192, rows = Math.ceil(d)
+    for (let i = 0; i < rows; i++) {
+      const t0 = i / rows, t1 = (i + 1) / rows
+      const l0 = bx0 + (x - bx0) * t0, r0 = bx1 + (x + w - bx1) * t0
+      const inset = 10   // tira a moldura da textura: as bordas do tampo vêm da frente e da lateral
+      ctx.drawImage(tex, 3 * C + inset, row * C + inset + t0 * (C - 2 * inset), C - 2 * inset, (C - 2 * inset) * (t1 - t0) + .6, l0, y - d + i, r0 - l0, 1.25)
+    }
+    poly(ctx, [[x, y], [x + w, y], [bx1, y - d], [bx0, y - d]], '#ffe8b81a')
+    texturedFace(tex, 0, row, [x, y], [w, 0], [0, h])                       // frente
+    box(ctx, x, y - 1, w, 1.4, '#2b1409')                                    // emenda reta entre o tampo e a frente
+    ctx.restore()
+  }
+
   function drawProp(p) {
+    if (p.cover) { const { x, y, w, h } = propBox(p); drawCoverCrate(p, x, y, w, h); return }
     if (p.hp <= 0) {
       ellipse(ctx, p.x, ground(p.depth), 9, 2, '#191522c0')
       for (let i = 0; i < 3; i++) box(ctx, p.x - 7 + i * 5, ground(p.depth) - i % 2 - 2, 4, 2, '#74605e')
@@ -145,11 +208,11 @@ export async function createGalleryRenderer(canvas) {
     else if (p.hurt > .15) { sheet = 'fall'; frame = 1 }
     else if (p.flash > 0) frame = 2 + Math.min(3, Math.floor((.09 - p.flash) * 45))
     else if (Math.abs(p.vx) > 7) { sheet = 'run'; frame = Math.floor(p.stride / 10) % 8 }
-    if (!p.dead) silhouetteShadow(sheet, frame, p.x, p.y, .46 * perspective, face)
+    if (!p.dead) silhouetteShadow(sheet, frame, p.x, p.y, .5 * perspective, face, HERO_STRETCH)
     ctx.save()
     if (p.hurt > 0) ctx.filter = 'brightness(1.45) saturate(1.55)'
     // ao morrer o corpo cai mais para baixo, até onde ficava a sombra
-    atlas(sheet, frame, p.x, p.y + (p.dead ? 17 * Math.min(1, frame / 6) : 0), .46 * perspective, face)
+    atlas(sheet, frame, p.x, p.y + (p.dead ? 17 * Math.min(1, frame / 6) : 0), .5 * perspective, face, HERO_STRETCH)
     ctx.restore()
   }
 
@@ -169,13 +232,22 @@ export async function createGalleryRenderer(canvas) {
       drawNightShade(ctx, lamps.map(l => ({ x: l.x, y: (l.base - 10 - .56 * HEIGHT) / .44, intensidade: l.intensidade * Math.min(1, l.k * 1.5) })), WIDTH, HEIGHT, HEIGHT)
       ctx.restore()
     }
-    const actors = [...game.props.map(p => ({ depth: p.depth, kind: 'prop', value: p })),
-      ...game.enemies.map(e => ({ depth: e.depth, kind: 'enemy', value: e }))].sort((a, b) => a.depth - b.depth)
-    for (const actor of actors) {
+    // objetos do mapa do trecho de agora e, durante o avanço, os do próximo trecho chegando de longe (andam com o cenário)
+    const incoming = (game.incoming || []).flatMap((list, i) => (list || [])
+      .filter(p => p.cover || (game.advance && i === 0))
+      .map(p => ({ depth: p.depth, kind: 'prop', value: p, travel: movement - (i + 1) * WAVE_DISTANCE })))
+    const near = () => false   // as caixas de cobertura entram na ordem normal de profundidade: o Operador (mais perto) é desenhado por cima
+    const actors = [...game.props.filter(p => !near(p)).map(p => ({ depth: p.depth, kind: 'prop', value: p, travel: movement })),
+      ...incoming.filter(a => !near(a.value)),
+      ...game.enemies.map(e => ({ depth: e.depth, kind: 'enemy', value: e, travel: movement }))]
+    // quem está mais longe da câmera é desenhado primeiro (conta também o quanto o trecho ainda vai avançar): robô na frente da caixa passa por cima, atrás passa por trás
+    const away = a => PARK_VIEW.cameraHeight / (ground(a.depth) - PARK_VIEW.horizon) - a.travel
+    actors.sort((a, b) => away(b) - away(a))
+    function drawActorAt(actor) {
       const { x } = actor.value
       const y = ground(actor.depth)
-      const point = sceneryActor(x, y, movement)
-      if (!point) continue
+      const point = sceneryActor(x, y, actor.travel)
+      if (!point) return
       ctx.save()
       ctx.translate(point.x - x * point.scale, point.y - y * point.scale)
       ctx.scale(point.scale, point.scale)
@@ -183,6 +255,7 @@ export async function createGalleryRenderer(canvas) {
       else drawEnemy(actor.value, game.clock)
       ctx.restore()
     }
+    for (const actor of actors) drawActorAt(actor)
     for (const e of game.enemies) {
       if (e.hp <= 0 || e.warn <= 0 || !e.target) continue
       const low = e.type === 'punk' && e.volleys % 2 === 1

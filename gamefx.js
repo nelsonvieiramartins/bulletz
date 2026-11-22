@@ -16,7 +16,7 @@ import * as groundSlam from './vendor/pixelfx/src/fx/impacts/ground-slam.js'
 import * as comboCounter from './vendor/pixelfx/src/fx/ui/combo-counter.js'
 import * as shatterWipe from './vendor/pixelfx/src/fx/transitions/shatter-wipe.js'
 import * as levelUp from './vendor/pixelfx/src/fx/ui/level-up.js'
-import * as cannonball from './vendor/pixelfx/src/fx/projectiles/cannonball.js'
+import * as cannonball from './vendor/pixelfx/src/fx/projectiles/cannonball.js?v=2'
 import * as smallExplosion from './vendor/pixelfx/src/fx/explosions/small-explosion.js'
 import * as bigExplosion from './vendor/pixelfx/src/fx/explosions/big-explosion.js'
 import * as rain from './vendor/pixelfx/src/fx/weather/rain.js?v=2'
@@ -175,8 +175,8 @@ export function createGameFx(width, height) {
       ctx.drawImage(wipeCanvas, 0, 0, width, height)
     },
     /** Explosão (clarão, faíscas, brasas e fumaça do cannonball, sem a bala) em x, na altura do chão floor; height = altura do centro. */
-    blast({ x, floor, flip = false, height = 14 }) {
-      oneShots.push(createFx(cannonball, { x, y: floor, flip, seed: seed(), height, ball: false }))
+    blast({ x, floor, flip = false, height = 14, smoke = 1 }) {
+      oneShots.push(createFx(cannonball, { x, y: floor, flip, seed: seed(), height, ball: false, smokeSize: smoke }))
       if (oneShots.length > maxOneShots) oneShots.shift()
     },
     /** Explosão de bomba no chão (small-explosion do pixelfx): clarão, fogo que vira fumaça, faíscas e pedras. size = tamanho (1 = o do efeito). */

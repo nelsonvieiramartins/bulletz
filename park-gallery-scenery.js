@@ -1,18 +1,21 @@
-import { WIDTH, HEIGHT, PARK_VIEW, rooms } from './park-gallery-core.js?v=9'
+import { WIDTH, HEIGHT, PARK_VIEW, rooms } from './park-gallery-core.js?v=24'
 
 const { horizon: HORIZON, focalLength: FOCAL_LENGTH, cameraHeight: CAMERA_HEIGHT,
   road: ROAD_EDGE, sidewalk: SIDEWALK_EDGE } = PARK_VIEW
-const GATE_Z = 18.3
-const WAVE_DISTANCE = 1.53
+const GATE_Z = 27.5   // o portão fica bem mais longe (a alameda e os postes foram esticados até lá)
+export const WAVE_DISTANCE = 1.53
 const FLOOR_SECTION = 7
 const GRASS_WIDTH = 13
 const GRASS_LENGTH = 4.4
 const FENCE_EDGE = SIDEWALK_EDGE + .42
 
 export const sceneryFiles = Object.fromEntries([
-  'mata', 'poste', 'portao', 'grama', 'caminho-molhado', 'calcada-esquerda', 'calcada-direita',
+  'mata-recortada', 'poste', 'portao', 'grama', 'caminho-molhado', 'calcada-esquerda', 'calcada-direita',
   'grade-lateral', ...Array.from({ length: 8 }, (_, i) => `arvore-${i}`)
 ].map(name => [name, `assets/fase3.1/cenario/${name}.png`]))
+sceneryFiles['caixa-faces'] = 'assets/fase3.1/cenario/caixa-faces.png'   // texturas das faces: 4 níveis de dano x 4 variantes
+sceneryFiles['caixa-destrocos'] = 'assets/fase3.1/cenario/caixa-destrocos.png'
+sceneryFiles.predios = 'assets/fase3/ceu-goiania-noite.png'   // fundo de prédios da Fase 3
 
 export function sceneTravel(game) {
   return (game.mode === 'win' ? 1 : (game.advance?.progress ?? 0)) * WAVE_DISTANCE
@@ -38,7 +41,10 @@ const banks = [
   [10.3, 2, 0],
   [12.8, 6, 5],
   [15.3, 1, 2],
-  [17.8, 3, 6]
+  [17.8, 3, 6],
+  [20.3, 0, 4],
+  [22.8, 5, 3],
+  [25.3, 4, 7]
 ]
 
 const trees = banks.flatMap(([z, left, right], i) => [
@@ -139,7 +145,12 @@ export function createParkScenery(images) {
   function drawPark(ctx, camera) {
     if (camera !== lastCamera) {
       const forestZoom = 1 + camera * .004
-      paint.drawImage(images.mata, WIDTH * (1 - forestZoom) / 2, HORIZON * (1 - forestZoom),
+      // ao fundo, os prédios da Fase 3 aparecem pelo recorte da mata (o céu da mata é transparente); andam bem devagar
+      paint.fillStyle = '#17102b'
+      paint.fillRect(0, 0, WIDTH, HEIGHT)
+      const city = images.predios, cityH = 165, cityW = cityH * city.width / city.height
+      paint.drawImage(city, -Math.min(camera * .9, cityW - WIDTH), 0, cityW, cityH)
+      paint.drawImage(images['mata-recortada'], WIDTH * (1 - forestZoom) / 2, HORIZON * (1 - forestZoom),
         WIDTH * forestZoom, HEIGHT * forestZoom)
       pavement(camera)
       for (const [z, x, index, width] of trees) billboard(`arvore-${index}`, x, z, camera, width)

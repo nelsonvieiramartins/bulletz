@@ -47,9 +47,10 @@ export function create(o) {
     ps.spawn(P.EMBER, 8, MY, Math.cos(a) * sp, Math.sin(a) * sp, R.range(0.7, 1.4), F[5], 2);
   }
   // the gunsmoke: a great white shove of it out of the bore that slows, rolls over itself, swells and lifts
+  const SK = o.smokeSize ?? 1;   // 1 = tamanho original; 0.5 = fumaça pela metade
   for (let i = 0; i < 34; i++) {
-    const a = ANG + R.range(-0.4, 0.35), sp = R.range(40, 260) * (i < 12 ? 1.1 : 0.75);
-    smoke.add({ x: 6 + R.range(0, 6), y: MY + R.range(-2, 2), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r0: R.range(3, 4.5), r1: R.range(9, 16), life: R.range(2.7, 3.5), a: R.range(0.6, 0.75), b: R.range(0.9, 1), drag: R.range(2.2, 3.2), rise: R.range(7, 13), grow: R.range(1.5, 2.4), curl: R.range(-1.2, 0.4), warm: 1, delay: R.range(0, 0.05) });
+    const a = ANG + R.range(-0.4, 0.35), sp = R.range(40, 260) * (i < 12 ? 1.1 : 0.75) * SK;
+    smoke.add({ x: 6 + R.range(0, 6), y: MY + R.range(-2, 2), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r0: R.range(3, 4.5) * SK, r1: R.range(9, 16) * SK, life: R.range(2.7, 3.5), a: R.range(0.6, 0.75), b: R.range(0.9, 1), drag: R.range(2.2, 3.2), rise: R.range(7, 13) * SK, grow: R.range(1.5, 2.4), curl: R.range(-1.2, 0.4), warm: 1, delay: R.range(0, 0.05) });
   }
   let t = 0, wisp = 0;
   return {

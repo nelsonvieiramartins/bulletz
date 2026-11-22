@@ -28,6 +28,20 @@ export const rooms = [
       [[0, 'beat', 158, .35], [.5, 'grafite', 323, .61], [1.1, 'skater', 392, .80], [1.35, 'blindado', 225, .62]],
       [[0, 'blindado', 278, .35], [.5, 'grafite', 374, .46], [1, 'beat', 115, .22], [1.4, 'skater', 188, .81], [1.8, 'beat', 333, .63]]
     ] },
+  { name: 'PONTE DAS LUMINÁRIAS',
+    props: [[120, .62, 'crate'], [360, .50, 'crate'], [240, .28, 'stone'], [395, .70, 'life']],
+    waves: [
+      [[0, 'skater', 110, .74], [.5, 'grafite', 380, .50], [1, 'beat', 250, .30]],
+      [[0, 'beat', 150, .40], [.4, 'blindado', 340, .60], [.9, 'skater', 400, .78], [1.4, 'grafite', 90, .48]],
+      [[0, 'blindado', 230, .40], [.4, 'skater', 100, .80], [.8, 'skater', 390, .76], [1.3, 'beat', 165, .25], [1.7, 'grafite', 340, .55]]
+    ] },
+  { name: 'JARDIM DAS ESTÁTUAS',
+    props: [[100, .60, 'crate'], [380, .66, 'power'], [250, .35, 'stone'], [170, .20, 'stone']],
+    waves: [
+      [[0, 'grafite', 120, .55], [.5, 'grafite', 360, .52], [1, 'skater', 240, .78]],
+      [[0, 'blindado', 150, .35], [.4, 'blindado', 340, .38], [.9, 'beat', 245, .22], [1.4, 'skater', 100, .80]],
+      [[0, 'grafite', 100, .50], [.4, 'skater', 400, .80], [.8, 'beat', 200, .30], [1.2, 'blindado', 300, .60], [1.7, 'grafite', 380, .46], [2.1, 'skater', 150, .76]]
+    ] },
   { name: 'MIRANTE DO AREIÃO',
     props: [[113, .65, 'power'], [366, .70, 'crate'], [249, .31, 'stone']],
     waves: [
@@ -50,26 +64,31 @@ function walkableSpan(depth, margin) {
 }
 
 export function enemyBox(e) {
-  const scale = (.48 + e.depth * .47) * 1.2   // robôs 20% maiores
+  // perspectiva de verdade: o tamanho acompanha a distância do chão à linha do horizonte (fundo = pequeno, perto = grande)
+  const scale = (ground(e.depth) - PARK_VIEW.horizon) / 72
   const height = (e.type === 'punk' ? 76 : e.type === 'skater' ? 61 : 66) * scale
   const width = (e.type === 'punk' ? 43 : 33) * scale
   return { x: e.x - width / 2, y: ground(e.depth) - height, h: height, w: width }
 }
 
 export function propBox(prop) {
-  const size = propSize[prop.type] * (.55 + prop.depth * .65)
-  return { x: prop.x - size / 2, y: ground(prop.depth) - size * .72, w: size, h: size * .72 }
+  const size = prop.cover ? 72 : propSize[prop.type] * (.55 + prop.depth * .65)   // a caixa de cobertura é grande e quase quadrada (sprite da caixa)
+  const height = size * (prop.cover ? 1.04 : .72)
+  return { x: prop.x - size / 2, y: ground(prop.depth) - height, w: size, h: height }
 }
 
 function playerBox(p) {
-  const h = p.roll > 0 ? 22 : p.duck ? 26 : 50   // o Operador maior na tela: caixa proporcional
-  return { x: p.x - 12, y: p.y - h, w: 24, h }
+  const h = p.roll > 0 ? 24 : p.duck ? 29 : 58   // o Operador maior na tela: caixa proporcional
+  return { x: p.x - 13, y: p.y - h, w: 26, h }
 }
+
+const COVER_DEPTH = 1.45   // a caixa de cobertura fica sempre mais ao fundo que o Operador: ele se abriga na frente dela
+const coverX = [112, null, 372, null, 232, null, 404, null, 76, null, 316, null]   // caixas de cobertura: uma onda sim, outra não (null = sem caixa)
 
 export function createGallery({ carry = {}, sound = () => {}, onResult = () => {}, onEvent = () => {} } = {}) {
   const game = { mode: 'ready', room: 0, wave: 0, clock: 0, enemies: [], props: [], bombs: [], fx: [],
     score: Math.max(0, Number(carry.score) || 0), shots: 0, hits: 0, defeated: 0,
-    notice: '', noticeTime: 0, weapon: 'carabina', boost: 0, streak: 0, advance: null,
+    notice: '', noticeTime: 0, weapon: 'carabina', boost: 0, streak: 0, advance: null, incoming: null,
     player: { x: 240, y: 256, vx: 0, face: 1, duck: false, roll: 0,
       rollDir: 1, inv: 0, rollCooldown: 0, fire: 0, stride: 0, lives: clamp(Number(carry.lives) || 3, 1, 3) }
   }
@@ -86,16 +105,46 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
     game.player.y = 256
     game.player.roll = game.player.stride = 0
     game.enemies.length = game.bombs.length = 0
-    game.props = rooms[index].props.map(([x, depth, type]) => {
-      const half = walkableSpan(depth, propBox({ x, depth, type }).w / 2)
-      return { x: clamp(x, WIDTH / 2 - half, WIDTH / 2 + half), depth, type,
-        hp: type === 'stone' ? Infinity : type === 'crate' ? 4 : 2 }
-    })
     openWave()
     notice(rooms[index].name, 1.7)
   }
 
+  // Os objetos do mapa são do trecho da alameda: cada onda tem os seus (os de longe, por revezamento, e caixas de cobertura perto do jogador).
+  // Ao avançar, os de agora passam para trás da câmera e os do próximo trecho chegam de longe, sem aparecer do nada.
+  function makeProps(roomIndex, wave) {
+    const room = rooms[roomIndex], count = room.waves.length
+    const make = (x, depth, type, extra = {}) => {
+      const probe = { x, depth, type, ...extra }
+      const half = walkableSpan(depth, propBox(probe).w / 2)
+      return { ...probe, x: clamp(x, WIDTH / 2 - half, WIDTH / 2 + half),
+        hp: extra.cover ? 8 : type === 'stone' ? Infinity : type === 'crate' ? 4 : 2 }
+    }
+    // de longe ficam só os itens de energia e vida (as caixas e pedras do mapa saíram: a única caixa agora é a de cobertura)
+    const items = room.props.filter(([, , type]) => type === 'power' || type === 'life')
+    const list = items.filter((_, i) => i % count === wave).map(([x, depth, type]) => make(x, depth, type))
+    const global = rooms.slice(0, roomIndex).reduce((sum, r) => sum + r.waves.length, 0) + wave
+    const x1 = coverX[global % coverX.length]
+    if (x1 !== null) {
+      list.push(make(x1, COVER_DEPTH, 'crate', { cover: true }))
+      if (room.waves[wave].length >= 4) list.push(make(WIDTH - x1, COVER_DEPTH, 'crate', { cover: true }))
+    }
+    return list
+  }
+
+  // objetos do trecho k ondas à frente (1 = a próxima, 2 = a seguinte), ou null se a fase acaba antes
+  function aheadProps(k) {
+    let room = game.room, wave = game.wave
+    for (let i = 0; i < k; i++) {
+      wave++
+      if (wave >= rooms[room].waves.length) { room++; wave = 0 }
+      if (room >= rooms.length) return null
+    }
+    return makeProps(room, wave)
+  }
+
   function openWave() {
+    game.props = makeProps(game.room, game.wave)
+    game.incoming = [aheadProps(1), aheadProps(2)]   // as caixas aparecem lá no fundo duas ondas antes e vêm se aproximando a cada avanço
     schedule = rooms[game.room].waves[game.wave]
     spawnIndex = 0
     waveTime = -1
@@ -114,7 +163,7 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
     x = clamp(x, WIDTH / 2 - half, WIDTH / 2 + half)
     game.enemies.push({ type, x, home: x, depth, hp: cfg.hp, maxHp: cfg.hp, age: 0,
       cool: .68 + depth * .4, warn: 0, warnDuration: 0, target: null, flash: 0, shotFlash: 0,
-      dead: -1, volleys: 0, drift: x < WIDTH / 2 ? 1 : -1,
+      dead: -1, volleys: 0, drift: x < WIDTH / 2 ? 1 : -1, maxDepth: Math.min(1, depth + .48),
       aimTime: 0, roll: null, dodgeCooldown: .55 + depth * .22 })
     onEvent('spawn', { enemy: game.enemies[game.enemies.length - 1] })   // o jogo põe o teleporte
   }
@@ -160,8 +209,10 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
         game.streak++
         game.score += enemyTypes[target.type].points + Math.min(8, game.streak - 1) * 20
         sound(target.type === 'punk' ? 'boss' : 'break')
+        onEvent('kill', { target })
       } else {
         burst(target.x, ground(target.depth) - 4, target.type === 'crate' ? '#c99158' : '#92efff', 14)
+        if (target.cover) onEvent('crate', { target })   // a caixa de cobertura explode
         sound('break')
         if (target.type === 'power') { game.boost = 10; notice('SOBRECARGA · 10 S'); sound('power') }
         if (target.type === 'life') {
@@ -169,7 +220,7 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
           notice('VIDA EXTRA')
           sound('power')
         }
-        game.score += 65
+        if (!target.cover) game.score += 65
       }
     }
     return true
@@ -178,8 +229,7 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
   function fire() {
     const p = game.player, cfg = weapons[game.weapon]
     const boost = game.boost > 0
-    if (Math.abs(aim.x - p.x) > 8) p.face = Math.sign(aim.x - p.x)
-    const muzzle = { x: p.x + p.face * (p.duck ? 16 : 28), y: p.y - (p.duck ? 17 : 68) }   // ponta do cano na folha operador-disparo
+    const muzzle = { x: p.x + p.face * (p.duck ? 17 : 31), y: p.y - (p.duck ? 19 : 83) }   // ponta do cano na folha operador-disparo
     p.fire = cfg.delay * (boost ? .59 : 1)
     p.flash = .09
     game.shots++
@@ -208,7 +258,8 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
     p.rollCooldown -= dt
     p.roll = Math.max(0, p.roll - dt)
     const dir = input.move
-    if (dir && !p.roll) p.face = Math.sign(dir)
+    // a arma aponta sempre para o centro da tela: na metade esquerda para a direita e na metade direita para a esquerda
+    if (!p.roll && Math.abs(p.x - WIDTH / 2) > 3) p.face = p.x < WIDTH / 2 ? 1 : -1
     if (input.roll && p.rollCooldown <= 0) {
       p.roll = PLAYER_ROLL_TIME; p.rollCooldown = .85; p.rollDir = Math.sign(dir) || p.face
       p.inv = Math.max(p.inv, .33)
@@ -295,6 +346,8 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
         e.x += e.drift * cfg.speed * (rage ? 1.35 : 1) * dt
         if (e.x < left) { e.x = left; e.drift = 1 }
         if (e.x > right) { e.x = right; e.drift = -1 }
+        // quem anda vai se aproximando aos poucos (mais devagar quanto mais perto já está)
+        e.depth = Math.min(e.maxDepth, e.depth + dt * (.03 + (1 - e.depth) * .08))
       }
       e.cool -= dt
       if (e.cool <= 0) {
@@ -315,9 +368,13 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
       const t = clamp(b.age / b.travel, 0, 1)
       b.x = lerp(b.sx, b.tx, t); b.y = lerp(b.sy, b.ty, t)
       const depth = lerp(b.depth, (b.floor - ground(0)) / 79, t)
-      const cover = game.props.find(prop => prop.hp > 0 && Math.abs(prop.depth - depth) < .07 && contains(propBox(prop), b.x, b.y))
-      if (cover) {
-        burst(b.x, b.y, '#f5a57e')
+      // Caixa de cobertura (perto): protege quem está agachado atrás dela, na linha do tiro, e vai se desgastando. As de longe seguram o tiro que passa por elas.
+      const shield = game.props.find(prop => prop.hp > 0 &&
+        (prop.cover ? t > .78 && p.duck && !p.roll && Math.abs(b.x - prop.x) < propBox(prop).w / 2 + 3
+          : Math.abs(prop.depth - depth) < .07 && contains(propBox(prop), b.x, b.y)))
+      if (shield) {
+        if (shield.cover) { shield.hp--; shield.flash = .12; if (shield.hp <= 0) { burst(shield.x, ground(shield.depth) - 20, '#e8903a', 14); sound('break'); onEvent('crate', { target: shield }) } }
+        burst(b.x, b.y, shield.cover ? '#d9a06f' : '#f5a57e', shield.cover ? 6 : 7)
         game.bombs.splice(i, 1)
         continue
       }
@@ -340,6 +397,7 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
   }
 
   function stepEffects(dt) {
+    for (const prop of game.props) if (prop.flash > 0) prop.flash = Math.max(0, prop.flash - dt)
     for (let i = game.fx.length - 1; i >= 0; i--) {
       const fx = game.fx[i]
       fx.ttl -= dt
@@ -412,6 +470,6 @@ export function createGallery({ carry = {}, sound = () => {}, onResult = () => {
   }
 
   // A mira usa apenas a tela. A direção e a posição do personagem são tratadas separadamente.
-  function setAim(x, y) { aim.x = clamp(x, 6, WIDTH - 6); aim.y = clamp(y, 32, HEIGHT - 6) }
+  function setAim(x, y) { aim.x = clamp(x, 6, WIDTH - 6); aim.y = clamp(y, 6, HEIGHT - 6) }
   return { game, aim, setAim, start, step }
 }

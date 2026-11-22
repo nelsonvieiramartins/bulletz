@@ -1,12 +1,12 @@
 import createSpriteFusionExplosion from './effects/spritefusion-explosion.js'
 import { sfx } from './sfx.js?v=2'
-import { createGameFx } from './gamefx.js?v=14'
+import { createGameFx } from './gamefx.js?v=15'
 import { applySpriteConfig } from './spriteconfig.js?v=2'
 import { loadControls, saveControls, effectiveKeys, keyLabel, assignPads, bindingValue } from './controles.js?v=2'
 import { createOptions } from './opcoes.js'
-import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=9'
-import { sceneryActor as gallerySceneryActor, sceneTravel as galleryTravel } from './park-gallery-scenery.js?v=8'
-import { createGalleryRenderer } from './park-gallery-render.js?v=12'
+import { createGallery, enemyBox as galleryEnemyBox, ground as galleryGround, rooms as galleryRooms, weapons as galleryWeapons, WIDTH as GAL_W, HEIGHT as GAL_H } from './park-gallery-core.js?v=24'
+import { sceneryActor as gallerySceneryActor, sceneTravel as galleryTravel } from './park-gallery-scenery.js?v=13'
+import { createGalleryRenderer } from './park-gallery-render.js?v=25'
 import { fase2 } from './fase2.js?v=3'
 import { fase21 } from './fase21.js?v=2'
 import { fase3, sprites3 } from './fase3.js?v=10'
@@ -4485,6 +4485,14 @@ function galleryEvent(type, data) {
   if (type === 'spawn') {
     const e = data.enemy, point = gallerySceneryActor(e.x, galleryGround(e.depth), travel)
     if (point) gameFx.blink({ x: point.x, floor: point.y })
+  } else if (type === 'kill') {   // robô destruído: explosão com fumaça (o chefe leva a explosão enorme)
+    const t = data.target, point = gallerySceneryActor(t.x, galleryGround(t.depth), travel)
+    if (!point) return
+    if (t.type === 'punk') gameFx.huge({ x: point.x, floor: point.y })
+    else gameFx.blast({ x: point.x, floor: point.y, height: galleryEnemyBox(t).h * point.scale * .45, smoke: .5 })
+  } else if (type === 'crate') {   // caixa de cobertura destruída: explode
+    const t = data.target, point = gallerySceneryActor(t.x, galleryGround(t.depth), travel)
+    if (point) gameFx.bomb({ x: point.x, floor: point.y - 6, size: .8 })
   } else if (type === 'hit' && data.target.depth !== undefined && galleryEnemyBox(data.target)) {
     const t = data.target
     if (!['skater', 'beat', 'grafite', 'blindado', 'punk'].includes(t.type)) return
@@ -4523,10 +4531,16 @@ if (galleryStage) {
 // ancorada nele (mantém o mesmo deslocamento e acompanha o personagem). ATIRANDO (G), o personagem fica parado e WASD move a mira pela tela;
 // só as setas ↓ e ↑ ainda agacham e dão o passo. Espaço/Shift = cambalhota, Q troca a arma. Sem mouse e sem mira automática.
 // No controle: analógico esquerdo anda e o direito mira.
+// A mira só percorre a faixa de cima: da borda superior até a altura da cabeça do Operador (nunca desce abaixo disso)
+const GAL_HEAD = 92
+function setGalleryAim(x, y) {
+  const pp = gal.game.player
+  gal.setAim(x, Math.min(y, pp.y - GAL_HEAD))
+}
 function anchorGalleryAim() {
   if (!gal || !galAimOff) return
   const pp = gal.game.player
-  gal.setAim(pp.x + galAimOff.x, pp.y + galAimOff.y)
+  setGalleryAim(pp.x + galAimOff.x, pp.y + galAimOff.y)
 }
 function readGalleryInput(dt) {
   const cs = controlSets[0]
@@ -4555,7 +4569,7 @@ function readGalleryInput(dt) {
   const ax = (firing ? Number(keys.has('KeyD')) - Number(keys.has('KeyA')) : 0) || axis(raw?.axes[2])
   const ay = (firing ? Number(keys.has('KeyS')) - Number(keys.has('KeyW')) : 0) || axis(raw?.axes[3])
   if (ax || ay) {
-    gal.setAim(pp.x + galAimOff.x + ax * 190 * dt, pp.y + galAimOff.y + ay * 190 * dt)
+    setGalleryAim(pp.x + galAimOff.x + ax * 190 * dt, pp.y + galAimOff.y + ay * 190 * dt)
     galAimOff = { x: gal.aim.x - pp.x, y: gal.aim.y - pp.y }   // já cortado pelas bordas da tela
   } else anchorGalleryAim()
   return input
@@ -4599,7 +4613,7 @@ function updateGallery(dt) {
   // clarão, fumaça e cápsulas saem da ponta do cano (muzzle-smg do jogo), enquanto o tiro está apertado
   const pl = g.player
   const shooting = galFiring && !outSeq && g.mode === 'play' && !g.advance && pl.lives > 0 && pl.roll <= 0
-  gameFx.muzzle(shooting ? { x: pl.x + pl.face * (pl.duck ? 16 : 28), floor: pl.y, height: pl.duck ? 17 : 68, flip: pl.face < 0, scale: .8, casingFloor: -.5 } : null, 0)
+  gameFx.muzzle(shooting ? { x: pl.x + pl.face * (pl.duck ? 17 : 31), floor: pl.y, height: pl.duck ? 19 : 83, flip: pl.face < 0, scale: .8, casingFloor: -.5 } : null, 0)
   syncGalleryHud(g)
   if (g.mode === 'over' && !galOver) { galOver = true; showGameOver() }
   if (g.mode === 'win' && !outSeq) { finish = true; outSeq = { t: 0, banner: false, wiped: false, pause: 1.2 } }
