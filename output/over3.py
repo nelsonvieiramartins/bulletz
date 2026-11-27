@@ -18,9 +18,9 @@ def text_img(txt,size,fill,bg=None,pad=(40,18),track=4,stroke=0):
     return t
 def fit(im,w):
     im=im.crop(im.getbbox());return im.resize((w,int(im.height*w/im.width)),Image.LANCZOS)
-def glow(im,strength=0.55,r=14):
-    a=im.split()[3].filter(ImageFilter.GaussianBlur(r)).point(lambda v:int(v*strength))
-    g=Image.new('RGBA',im.size,(255,255,255,0));g.putalpha(a)
+def glow(im,strength=0.55,r=14,color=(255,255,255)):
+    a=im.split()[3].filter(ImageFilter.GaussianBlur(r)).point(lambda v:min(255,int(v*strength)))
+    g=Image.new('RGBA',im.size,color+(0,));g.putalpha(a)
     pad=Image.new('RGBA',(im.width+4*r,im.height+4*r),(0,0,0,0));pad.paste(g,(2*r,2*r));pad.alpha_composite(im,(2*r,2*r))
     return pad
 def stack(top,txt):
@@ -29,9 +29,9 @@ def stack(top,txt):
     im.alpha_composite(top,((im.width-top.width)//2,0));im.alpha_composite(t,((im.width-t.width)//2,top.height+20));return im
 g=lambda n,im:im.save(W+n)
 g('rdv_s.png',glow(fit(rdv,420)))
-g('gc_s.png',glow(stack(fit(gc,360),'VOCALS & BASS'),0.6,12))
+g('gc_s.png',glow(stack(fit(gc,360),'VOCALS & BASS'),2.6,9,(0,0,0)))
 g('rdv_b.png',glow(fit(rdv,620)))
-g('gc_b.png',glow(stack(fit(gc,440),'VOCALS & BASS'),0.6,12))
+g('gc_b.png',glow(stack(fit(gc,440),'VOCALS & BASS'),2.6,11,(0,0,0)))
 g('pre.png',text_img('PREORDER NOW.',64,(255,255,255,255),bg=(215,10,20,235),pad=(28,12)))
 g('lim.png',text_img('LIMITED EDITION.',34,(255,255,255,255),track=11,stroke=2))
 g('pre2.png',text_img('PREORDER NOW.',72,(255,255,255,255),bg=(215,10,20,240),pad=(34,16)))
@@ -53,5 +53,5 @@ for k,(n,y,s,e) in enumerate(items):
 t0=67.03;D=52*T
 fc+=f"[{prev}]fade=in:st=0:d=0.2,fade=out:st={D-0.8:.3f}:d=0.8[vout];[{len(names)+1}:a]asplit=2[x][y];[x]atrim={t0}:{t0+28*T:.4f},asetpts=PTS-STARTPTS,afade=out:st={28*T-0.008:.4f}:d=0.008[a1];[y]atrim={t0+12*T:.4f}:{t0+36*T:.4f},asetpts=PTS-STARTPTS,afade=in:st=0:d=0.008[a2];[a1][a2]concat=n=2:v=0:a=1,afade=in:st=0:d=0.1,afade=out:st={D-1.2:.3f}:d=1.2[aout]"
 
-cmd+=['-filter_complex',fc,'-map','[vout]','-map','[aout]','-t',str(52*T),'-r','30','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',W+'story3.mp4']
+cmd+=['-filter_complex',fc,'-map','[vout]','-map','[aout]','-t',str(52*T),'-r','30','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',W+'story4.mp4']
 subprocess.run(cmd,check=True)
