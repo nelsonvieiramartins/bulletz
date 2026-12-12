@@ -13,7 +13,7 @@
     .aer img { width:100%; height:100%; object-fit:cover; display:block; }
     .aerlab { position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }
     .shade { position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.55) 260px, rgba(25,42,36,0) 440px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }
+      background: linear-gradient(180deg, rgba(25,42,36,0.82) 0px, rgba(25,42,36,0.66) 330px, rgba(25,42,36,0.4) 450px, rgba(25,42,36,0) 600px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }
     .txt { position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }
     .kick { display:flex; align-items:center; gap:14px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
     .kick i { display:block; width:56px; height:4px; background:#D5C09B; transform-origin:0 50%; }
@@ -32,28 +32,21 @@
 
   </style>
   <div id="root" data-composition-id="s08" data-width="1080" data-height="1920">
-    <div class="stage" id="s08-stage"><video id="s08-0" class="clip holo" muted playsinline src="assets/holo/s08-0.mp4" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"></video><div id="s08-1" class="clip shot" data-start="1.333" data-duration="2.500" data-track-index="1" style="z-index:2"><div class="kbw" id="s08-1-kbw"><div class="kb" id="s08-1-kb" style="width:3413px"><img src="assets/photos/gou_02.jpg" alt=""></div></div></div><div id="s08-2" class="clip shot" data-start="3.833" data-duration="1.633" data-track-index="1" style="z-index:3"><div class="kbw" id="s08-2-kbw"><div class="kb" id="s08-2-kb" style="width:1080px"><img src="assets/photos/gou_03.jpg" alt=""></div></div></div><div id="s08-3" class="clip shot" data-start="5.467" data-duration="1.633" data-track-index="1" style="z-index:4"><div class="kbw" id="s08-3-kbw"><div class="kb" id="s08-3-kb" style="width:1080px"><img src="assets/photos/gou_01.jpg" alt=""></div></div></div></div><div id="s08-shade" class="shade"></div><div class="txt" id="s08-txt" data-layout-allow-caption-zone><div class="kick" id="s08-k"><i id="s08-kl"></i><span>LAZER PRIVATIVO</span></div><h1 class="title" id="s08-t"><span class="w" id="s08-w0">Área</span> <span class="w" id="s08-w1"><em>gourmet</em></span> <span class="w" id="s08-w2">completa</span></h1><p class="sub" id="s08-s">Com churrasqueira</p></div>
+    <div class="stage" id="s08-stage"><video id="s08-0" class="clip holo" muted playsinline src="assets/holo/s08-0.mp4" data-start="0.000" data-duration="2.167" data-track-index="1" style="z-index:1"></video><div id="s08-1" class="clip shot" data-start="1.867" data-duration="2.500" data-track-index="1" style="z-index:2"><div class="kbw" id="s08-1-kbw"><div class="kb" id="s08-1-kb" style="width:3413px"><img src="assets/photos/off_02.jpg" alt=""></div></div></div><div id="s08-2" class="clip shot" data-start="3.767" data-duration="2.767" data-track-index="1" style="z-index:3"><div class="kbw" id="s08-2-kbw"><div class="kb" id="s08-2-kb" style="width:3413px"><img src="assets/photos/off_01.jpg" alt=""></div></div></div></div><div id="s08-shade" class="shade"></div><div class="txt" id="s08-txt" data-layout-allow-caption-zone><div class="kick" id="s08-k"><i id="s08-kl"></i><span>TÉRREO</span></div><h1 class="title" id="s08-t"><span class="w" id="s08-w0">Home</span> <span class="w" id="s08-w1"><em>office</em></span></h1><p class="sub" id="s08-s">Com painel e ar-condicionado</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s08-1-kb",{x:-2053},{x:-280,duration:2.500,ease:"power1.inOut"},1.333);
-    tl.fromTo("#s08-1",{clipPath:"circle(0px at 540px 703px)"},{clipPath:"circle(2300px at 540px 703px)",duration:0.3,ease:"power2.in"},1.333);
-    tl.fromTo("#s08-2-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},3.833);
-    tl.fromTo("#s08-2-kb",{x:0},{x:-22,duration:1.633,ease:"none"},3.833);
-    tl.fromTo("#s08-2-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},3.833);
-    tl.to("#s08-1-kbw",{x:-320,duration:0.15,ease:"power3.in"},3.683);
-    tl.fromTo("#s08-3-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},5.467);
-    tl.fromTo("#s08-3-kb",{x:0},{x:22,duration:1.633,ease:"none"},5.467);
-    tl.fromTo("#s08-3-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},5.467);
-    tl.to("#s08-2-kbw",{x:-320,duration:0.15,ease:"power3.in"},5.317);
+    tl.fromTo("#s08-1-kb",{x:-2053},{x:-280,duration:2.500,ease:"power1.inOut"},1.867);
+    tl.fromTo("#s08-1",{clipPath:"circle(0px at 540px 703px)"},{clipPath:"circle(2300px at 540px 703px)",duration:0.3,ease:"power2.in"},1.867);
+    tl.fromTo("#s08-2-kb",{x:-280},{x:-2053,duration:2.767,ease:"power1.inOut"},3.767);
+    tl.fromTo("#s08-2",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},3.767);
     tl.fromTo("#s08-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
     tl.fromTo("#s08-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
     tl.fromTo("#s08-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.320);
     tl.fromTo("#s08-w1",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.400);
-    tl.fromTo("#s08-w2",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.480);
     tl.fromTo("#s08-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
-    tl.to("#s08-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},6.900);
-    tl.to("#s08-stage",{opacity:0,duration:0.15,ease:"power2.in"},6.950);
+    tl.to("#s08-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},6.333);
+    tl.to("#s08-stage",{opacity:0,duration:0.15,ease:"power2.in"},6.383);
     tl.fromTo("#s08-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s08"] = tl;
   </script>

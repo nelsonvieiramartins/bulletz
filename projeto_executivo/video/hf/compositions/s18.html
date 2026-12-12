@@ -1,0 +1,78 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
+    .shade { z-index:10; } .txt { z-index:11; } .gl { z-index:12; } .flood { z-index:13; }
+    .stage { position:absolute; inset:0; z-index:0; }
+    .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+    .shot { position:absolute; inset:0; overflow:hidden; }
+    .kbw { position:absolute; inset:0; }
+    .kb { position:absolute; left:0; top:0; height:1920px; transform-origin:50% 45%; }
+    .kb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .bgfill { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:0.55; }
+    .aer { position:absolute; left:120px; top:440px; width:768px; height:486px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; }
+    .aer img { width:100%; height:100%; object-fit:cover; display:block; }
+    .aerlab { position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }
+    .shade { position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(180deg, rgba(25,42,36,0.82) 0px, rgba(25,42,36,0.66) 330px, rgba(25,42,36,0.4) 450px, rgba(25,42,36,0) 600px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }
+    .txt { position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }
+    .kick { display:flex; align-items:center; gap:14px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .kick i { display:block; width:56px; height:4px; background:#D5C09B; transform-origin:0 50%; }
+    .title { color:#fff; font:700 64px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; text-shadow:0 3px 18px rgba(0,0,0,0.45); }
+    .title em { color:#D5C09B; font-style:normal; }
+    .w { display:inline-block; }
+    .sub { color:#F5F0E8; font:500 28px/1.25 "Montserrat"; margin:0; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .chips { display:flex; gap:16px; flex-wrap:wrap; }
+    .chip { display:inline-block; padding:10px 20px; border-radius:40px; background:#D5C09B; color:#192A24; font:700 28px "Montserrat"; }
+    .item { display:flex; align-items:center; gap:18px; color:#fff; font:600 30px "Montserrat"; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .item span { display:block; }
+    .tick { display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:#D5C09B; color:#192A24; font:700 24px "Montserrat"; }
+    .gl { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; }
+    .gl i { position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }
+    .flood { position:absolute; inset:0; background:#192A24; }
+
+    .endbg { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; }
+    .endtint { position:absolute; inset:0; background:rgba(25,42,36,0.8); }
+    .end { position:absolute; left:120px; top:320px; width:660px; display:flex; flex-direction:column; gap:10px; }
+    .ek { color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.18em; }
+    .et { color:#fff; font:700 76px/1.05 "Playfair Display"; margin:6px 0 10px; }
+    .ed { color:#F5F0E8; font:500 30px/1.3 "Montserrat"; margin:0; }
+    .price { display:flex; align-items:baseline; gap:14px; margin-top:26px; transform-origin:0 70%; }
+    .price b { color:#D5C09B; font:700 124px/1 "Playfair Display"; }
+    .price span { color:#fff; font:500 40px "Montserrat"; }
+    .ef { color:#fff; font:700 46px "Montserrat"; margin:24px 0 0; }
+    .ec { color:#F5F0E8; font:500 30px/1.3 "Montserrat"; margin:0; }
+    .ec em { display:block; color:#D5C09B; font-style:normal; }
+    .cta { margin-top:40px; width:660px; height:108px; display:flex; align-items:center; justify-content:center; background:#D5C09B; color:#192A24; font:700 38px "Montserrat"; letter-spacing:0.08em; border-radius:6px; }
+
+  </style>
+  <div id="root" data-composition-id="s18" data-width="1080" data-height="1920">
+    <img class="endbg" src="assets/photos/end_bg.jpg" alt="">
+    <div class="endtint"></div>
+    <div class="end" id="s18-end">
+      <div class="ek" id="s18-k">JARDINS LISBOA · GOIÂNIA</div>
+      <h1 class="et" id="s18-t"><span class="w" id="s18-w0">Casa</span> <span class="w" id="s18-w1">pronta</span> <span class="w" id="s18-w2">para</span> <span class="w" id="s18-w3">morar</span></h1>
+      <p class="ed" id="s18-d1">290 m² construídos · 400 m² de terreno</p>
+      <p class="ed" id="s18-d2">3 suítes · piscina · área gourmet</p>
+      <div class="price" id="s18-p"><b>R$ 8.000</b><span>/mês</span></div>
+      <p class="ef" id="s18-f1">Sem fiador</p>
+      <p class="ec" id="s18-f2">Opção de caução de 2 aluguéis <em>(R$ 16.000,00)</em></p>
+      <div class="cta" id="s18-cta">AGENDE SUA VISITA</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s18-k",{opacity:0,x:-20},{opacity:1,x:0,duration:0.5,ease:"expo.out"},0.050);
+    tl.fromTo("#s18-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.533);
+    tl.fromTo("#s18-w1",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.613);
+    tl.fromTo("#s18-w2",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.693);
+    tl.fromTo("#s18-w3",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.773);
+    tl.fromTo("#s18-d1",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"expo.out"},1.100);
+    tl.fromTo("#s18-d2",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"expo.out"},1.367);
+    tl.fromTo("#s18-p",{opacity:0,scale:1.12,filter:"blur(10px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.5,ease:"expo.out"},2.167);
+    tl.fromTo("#s18-f1",{opacity:0,x:-24},{opacity:1,x:0,duration:0.4,ease:"expo.out"},3.267);
+    tl.fromTo("#s18-f2",{opacity:0,x:-24},{opacity:1,x:0,duration:0.4,ease:"expo.out"},3.533);
+    tl.fromTo("#s18-cta",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.5,ease:"back.out(1.5)"},4.367);
+    tl.to("#s18-end",{opacity:0,duration:0.5,ease:"power2.in"},7.083);
+    window.__timelines["s18"] = tl;
+  </script>
+</template>

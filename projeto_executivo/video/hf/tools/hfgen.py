@@ -15,39 +15,41 @@ def holo(focus=(), label=None, spin=0):
 # ---------------- storyboard (beats) ----------------
 SC = [
  dict(id='s01', k='JARDINS LISBOA · GOIÂNIA', t='Mais que uma *casa*.', s='Um estilo de vida.', enter='hook',
-      shots=[('fach_03', 4), ('fach_02', 4)], out='whip'),
+      shots=[('fach_03', 5)], out='whip'),
  dict(id='s02', k='CASA PARA LOCAÇÃO', t='R$ *8.000*/mês', s=None, chips=['Sem fiador', 'Pronta para morar'], enter='line',
-      shots=[('fach_01', 6)], out='whip'),
+      shots=[('fach_02', 6)], out='whip'),
  dict(id='s03', k='CONDOMÍNIO FECHADO', t='Segurança *24h*', s='Áreas verdes · lago de pesca', enter='ink',
       shots=[('aerial', 6)], out='cut'),
  dict(id='s04', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
       shots=[(holo(spin=40), 8)], out='swap'),
  dict(id='s05', k='TÉRREO', t='Garagem *coberta*', s='Entrada em pedra portuguesa', enter='word',
-      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 3), ('int_19', 3)], out='swap'),
+      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 4), ('int_19', 5)], out='swap'),
  dict(id='s06', k='TÉRREO', t='Sala ampla e *integrada*', s='Pé-direito duplo · luz natural', enter='ink',
-      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 3), ('int_18', 3), ('int_15', 3)], out='swap'),
+      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 4), ('int_18', 5)], out='swap'),
  dict(id='s07', k='TÉRREO', t='Cozinha com armários *completos*', s='Ilha em granito', enter='line',
-      shots=[(holo(('T:Cozinha',), 'COZINHA'), 3), ('coz_02', 3), ('coz_01', 3), ('coz_03', 3)], out='swap'),
- dict(id='s08', k='LAZER PRIVATIVO', t='Área *gourmet* completa', s='Com churrasqueira', enter='word',
-      shots=[(holo(('T:Varanda',), 'ÁREA GOURMET'), 3), ('gou_02', 4), ('gou_03', 3), ('gou_01', 3)], out='swap'),
- dict(id='s09', k='LAZER PRIVATIVO', t='Piscina *privativa*', s='Para curtir em família', enter='ink',
-      shots=[(holo(('Piscina',), 'PISCINA'), 3), ('ext_11', 3), ('ext_02', 3)], out='swap'),
- dict(id='s10', k='ÁREA EXTERNA', t='Pergolado e *jardim*', s='Deck e paisagismo', enter='line',
-      shots=[(holo(('Pergolado',), 'PERGOLADO'), 3), ('ext_04', 3)], out='swap'),
- dict(id='s11', k='PAVIMENTO SUPERIOR', t='*3* suítes', s='Todas com banheiro', enter='word',
-      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3'), '3 SUÍTES'), 4)], out='swap'),
- dict(id='s12', k='SUÍTE MASTER', t='Closet e *hidromassagem*', s='Com varanda', enter='ink',
-      shots=[('int_12', 3), ('int_16', 3), ('mb_02', 4), ('mb_03', 3)], out='whip'),
- dict(id='s13', k='SUÍTE 2', t='Com *armários*', s='Banheiro com banheira', enter='line',
-      shots=[('int_09', 3), ('s2b_01', 3), ('s2b_03', 3)], out='whip'),
- dict(id='s14', k='SUÍTE 1', t='Quarto com *banheiro*', s='Box de vidro', enter='word',
-      shots=[('s1_quarto', 3), ('s1_banho', 3)], out='whip'),
- dict(id='s15', k='HOME OFFICE', t='Espaço para *trabalhar*', s='Com painel e ar-condicionado', enter='ink',
-      shots=[('off_02', 3), ('off_01', 3)], out='swap'),
- dict(id='s16', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
+      shots=[(holo(('T:Cozinha',), 'COZINHA'), 4), ('coz_02', 4), ('coz_01', 4)], out='swap'),
+ dict(id='s08', k='TÉRREO', t='Home *office*', s='Com painel e ar-condicionado', enter='word',
+      shots=[(holo(('T:Quarto',), 'HOME OFFICE'), 4), ('off_02', 4), ('off_01', 4)], out='swap'),
+ dict(id='s09', k='LAZER PRIVATIVO', t='Área *gourmet* completa', s='Com churrasqueira', enter='ink',
+      shots=[(holo(('T:Varanda',), 'ÁREA GOURMET'), 4), ('gou_02', 5), ('gou_03', 4)], out='swap'),
+ dict(id='s10', k='LAZER PRIVATIVO', t='Piscina *privativa*', s='Para curtir em família', enter='line',
+      shots=[(holo(('Piscina',), 'PISCINA'), 4), ('ext_11', 4)], out='swap'),
+ dict(id='s11', k='ÁREA EXTERNA', t='Pergolado e *jardim*', s='Deck e paisagismo', enter='word',
+      shots=[(holo(('Pergolado',), 'PERGOLADO'), 4), ('ext_04', 4)], out='swap'),
+ dict(id='s12', k='PAVIMENTO SUPERIOR', t='*3* suítes e sala íntima', s='Todas as suítes com banheiro', enter='ink',
+      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3', 'S:Sala Íntima'), 'PAVIMENTO SUPERIOR'), 5)], out='swap'),
+ dict(id='s13', k='PAVIMENTO SUPERIOR', t='Sala *íntima*', s='Entre as suítes', enter='line',
+      shots=[(holo(('S:Sala Íntima',), 'SALA ÍNTIMA'), 5)], out='swap'),
+ dict(id='s14', k='SUÍTE MASTER', t='Closet e *hidromassagem*', s='Com varanda', enter='word',
+      shots=[(holo(('S:Suíte 1', 'S:Closet', 'S:Banho 1', 'S:Varanda'), 'SUÍTE MASTER'), 4), ('int_12', 4), ('int_16', 4), ('mb_02', 5)], out='whip'),
+ dict(id='s15', k='SUÍTE 2', t='Com *armários*', s='Banheiro com banheira', enter='ink',
+      shots=[('int_09', 4), ('s2b_03', 4)], out='whip'),
+ dict(id='s16', k='SUÍTE 1', t='Quarto com *banheiro*', s='Box de vidro', enter='line',
+      shots=[('s1_quarto', 5), ('s1_banho', 4)], out='swap'),
+ dict(id='s17', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
       items=['3 suítes + home office', 'Piscina privativa', 'Área gourmet com churrasqueira', 'Garagem coberta'],
       shots=[(holo(spin=60), 8)], out='flood'),
- dict(id='s17', t='END', enter='end', shots=[('end', 14)], out='end'),
+ dict(id='s18', t='END', enter='end', shots=[('end', 14)], out='end'),
 ]
 b = 0
 for s in SC:
@@ -150,6 +152,8 @@ def scene_html(s, iris):
         prev = s['sh'][i - 1] if i else None
         iris_in = prev is not None and is_holo(prev) and not is_holo(sh)
         if iris_in: st = max(0.0, st - 0.3)   # photo opens over the hologram's last frames
+        xfade = prev is not None and not is_holo(prev) and not is_holo(sh)
+        if xfade: st = max(0.0, st - 0.6)     # slow dissolve between photos
         dur = en - st
         if is_holo(sh):
             L.append(f'<video id="{sh["id"]}" class="clip holo" muted playsinline src="assets/holo/{sh["id"]}.mp4" '
@@ -176,17 +180,15 @@ def scene_html(s, iris):
         else:
             L.append(f'<div id="{sh["id"]}" class="clip shot" data-start="{st:.3f}" data-duration="{dur:.3f}" data-track-index="1" style="z-index:{z}">'
                      f'<div class="kbw" id="{sh["id"]}-kbw"><div class="kb" id="{sh["id"]}-kb" style="width:{W}px"><img src="assets/photos/{src}.jpg" alt=""></div></div></div>')
-            a(f'tl.fromTo("#{sh["id"]}-kb",{{scale:1.12}},{{scale:1.0,duration:0.55,ease:"expo.out"}},{st:.3f});')
-            dx = 22 if i % 2 else -22
-            a(f'tl.fromTo("#{sh["id"]}-kb",{{x:0}},{{x:{dx},duration:{dur:.3f},ease:"none"}},{st:.3f});')
+            dx = 30 if i % 2 else -30
+            z0, z1 = (1.0, 1.09) if i % 2 == 0 else (1.09, 1.0)
+            a(f'tl.fromTo("#{sh["id"]}-kb",{{scale:{z0},x:0}},{{scale:{z1},x:{dx},duration:{dur:.3f},ease:"sine.inOut"}},{st:.3f});')
         if iris_in:
             px, py = iris[prev['id']]
             a(f'tl.fromTo("#{sh["id"]}",{{clipPath:"circle(0px at {px:.0f}px {py:.0f}px)"}},'
               f'{{clipPath:"circle(2300px at {px:.0f}px {py:.0f}px)",duration:0.3,ease:"power2.in"}},{st:.3f});')
-        elif prev is not None:   # whip between photos: cut at the fastest frame
-            a(f'tl.fromTo("#{sh["id"]}-kbw",{{x:320}},{{x:0,duration:0.22,ease:"expo.out"}},{st:.3f});')
-            pv = s['sh'][i - 1]['id']
-            a(f'tl.to("#{pv}-kbw",{{x:-320,duration:0.15,ease:"power3.in"}},{st - 0.15:.3f});')
+        elif xfade:   # slow dissolve between photos
+            a(f'tl.fromTo("#{sh["id"]}",{{opacity:0}},{{opacity:1,duration:0.6,ease:"sine.inOut"}},{st:.3f});')
     # photos need their whip wrapper even when unused
     # ---- shade + text
     holo_first = is_holo(s['sh'][0])
@@ -277,7 +279,7 @@ CSS = f'''
     .aer img {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .aerlab {{ position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
     .shade {{ position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.55) 260px, rgba(25,42,36,0) 440px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
+      background: linear-gradient(180deg, rgba(25,42,36,0.82) 0px, rgba(25,42,36,0.66) 330px, rgba(25,42,36,0.4) 450px, rgba(25,42,36,0) 600px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
     .txt {{ position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }}
     .kick {{ display:flex; align-items:center; gap:14px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .kick i {{ display:block; width:56px; height:4px; background:{GOLD}; transform-origin:0 50%; }}
@@ -378,7 +380,7 @@ def brand_html(t_end):
   <style>
     #root {{ position:absolute; inset:0; pointer-events:none; }}
     #br-name {{ position:absolute; left:120px; top:300px; color:#fff; font:700 40px "Playfair Display"; }}
-    #br-city {{ position:absolute; left:122px; top:352px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; }}
+    #br-city {{ position:absolute; left:122px; top:352px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.6); }}
     .chip3d, .chipl {{ position:absolute; right:192px; top:304px; height:52px; padding:0 22px; display:flex; align-items:center; font:700 28px "Montserrat"; letter-spacing:0.12em; border-radius:4px; }}
     .chip3d {{ border:2px solid {GOLD}; color:{GOLD}; }}
     .chipl {{ background:{GOLD}; color:{GREEN}; }}
