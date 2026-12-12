@@ -17,7 +17,7 @@ rp=Polygon(roof,fc='#b9876a',ec='#7b5440',lw=1.2,zorder=3); ax.add_patch(rp)
 xs=[p[0] for p in roof]; ys=[p[1] for p in roof]
 lc=LineCollection([[(min(xs),y),(max(xs),y)] for y in np.arange(min(ys),max(ys),0.22)],colors='#9c6c52',lw=0.7,zorder=3.1); lc.set_clip_path(rp); ax.add_collection(lc)
 ax.add_patch(Polygon(roof,fc='white',alpha=0.18,ec='none',zorder=3.2))
-for x,y,r,p in [(-26.8,87.4,1.5,True),(-24.0,86.9,1.3,True),(-23.4,89.3,1.0,False),(-50.0,86.4,1.6,False),(-48.0,85.8,1.1,True),(-23.2,97.0,1.1,False),(-36,85.5,0.8,False),(-31,85.5,0.9,False),(-46,85.6,0.9,False)]:
+for x,y,r,p in [(-26.8,87.4,1.5,True),(-24.0,86.9,1.3,True),(-23.4,89.3,1.0,False),(-23.2,97.0,1.1,False),(-36,85.5,0.8,False),(-31,85.5,0.9,False),(-46,85.6,0.9,False)]:
     tree(ax,x,y+DY,r,palm=p)
 # laje/beiral do superior
 ax.add_patch(Polygon([(x+0.35,y-0.35) for x,y in [(-47.1,109.4),(-45.1,109.4),(-43.3,104.5),(-31.0,104.5),(-31.0,105.6),(-28.5,105.6),(-28.5,111.4),(-28.3,113.65),(-47.1,113.65)]],fc='black',alpha=0.22,ec='none',zorder=3.6))

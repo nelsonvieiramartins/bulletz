@@ -80,7 +80,7 @@ rect(ax,-33.6,92.05,1.3,0.4,'#9b7350','#5c4430',z=10.5); plantpot(ax,-31.0,92.25
 plantpot(ax,-28.8,92.35,0.28); plantpot(ax,-28.8,90.8,0.28)
 # jardim / paisagismo
 for (x,y,r,p) in [(-26.8,87.4,1.5,True),(-24.0,86.9,1.3,True),(-23.4,89.3,1.0,False),(-27.6,85.4,0.9,False),(-25.4,85.3,0.8,False),
-                  (-50.0,86.4,1.6,False),(-48.0,85.8,1.1,True),(-46.0,85.6,0.9,False),(-36.0,85.5,0.8,False),(-31.0,85.5,0.9,False),
+                  (-46.0,85.6,0.9,False),(-36.0,85.5,0.8,False),(-31.0,85.5,0.9,False),
                   (-23.2,97.0,1.1,False),]:
     tree(ax,x,y,r,palm=p)
 for (x,y,f) in [(-29.2,86.4,'#e0566e'),(-28.2,89.1,'#f2c14e'),(-22.9,91.5,None),(-25.3,89.6,'#e0566e'),(-33.0,85.4,None),(-38.5,85.5,'#f2c14e'),(-42.5,85.6,None)]:
@@ -106,8 +106,8 @@ ax.plot([-22.35,-22.49],[97.98,84.82],color='#4d4741',lw=1.2,dashes=(8,5),zorder
 for n,(pts,_,a,lp) in rooms.items():
     if lp: label(ax,lp[0],lp[1],n,a,12)
 label(ax,-35.7,89.35,'Sala de Estar','27,39 m²',13); label(ax,-36.0,93.65,'Jantar','8,38 m²',11)
-label(ax,-32.4,87.55,'Escada','6,42 m²',10); label(ax,-49.45,95.3,'Piscina',None,12,'#0b3a5e'); label(ax,-50.25,98.45,'Spa',None,9,'#0b3a5e'); label(ax,-49.3,92.2,'Deck granito',None,9,'#6b4a1e')
-label(ax,-25.5,95.2,'Acesso de veículos',None,11); label(ax,-38.5,96.6,'Corredor lateral',None,10,'#6d645a'); label(ax,-44.6,97.3,'Pergolado',None,11,'#5c3f27')
+label(ax,-32.4,87.55,'Escada','6,42 m²',10); label(ax,-49.45,88.4,'Piscina',None,12,'#0b3a5e'); label(ax,-50.25,85.2,'Spa',None,9,'#0b3a5e'); label(ax,-49.3,90.9,'Deck granito',None,9,'#6b4a1e')
+label(ax,-25.5,95.2,'Acesso de veículos',None,11); label(ax,-38.5,96.6,'Corredor lateral',None,10,'#6d645a'); label(ax,-49.3,96.2,'Pergolado',None,12,'#5c3f27')
 label(ax,-34,85.8,'Jardim',None,11,'#3e6b2c'); label(ax,-20.9,92,'Passeio',None,10,'#6d645a')
 ax.text(-18.9,96,'RUA DAS TARUMÃS',rotation=90,fontsize=14,weight='bold',color='white',ha='center',va='center',zorder=30)
 for i in range(5): rect(ax,-51.5+i,84.1,1,0.18,'#2d2a26' if i%2==0 else 'white','#2d2a26',0.8,z=40)

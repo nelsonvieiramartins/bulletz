@@ -194,37 +194,36 @@ def granite(ax,pts,z=1.5,slab=0.8):
     sc=ax.scatter(R.uniform(min(xs),max(xs),n),R.uniform(min(ys),max(ys),n),s=0.5,c=R.choice(['#b08a4f','#f0d9a6','#8f6d3c'],n),lw=0,zorder=z+0.15); sc.set_clip_path(pg)
 def exterior_back(ax,DY=0.0,full=True):
     S=lambda pts:[(x,y+DY) for x,y in pts]
-    # deck de granito amarelo em volta da piscina
-    granite(ax,S([(-51.3,91.4),(-47.25,91.4),(-47.25,98.55),(-51.3,98.68)]))
-    # piscina retangular + spa elevado no canto
-    ax.add_patch(Rectangle((-50.95,93.05+DY),3.0,4.5,fc='#d9c9a3',ec='#9c8457',lw=1,zorder=2))   # borda granito
-    ax.add_patch(Rectangle((-50.7,93.3+DY),2.5,4.0,fc='#2f7fd0',ec='#2a5f9a',lw=1,zorder=2.1))
-    ax.add_patch(Rectangle((-50.6,93.4+DY),2.3,3.8,fc='#4a9be6',ec='none',alpha=0.8,zorder=2.15))
+    zb=24 if full else 3.4
+    # ---- piscina + spa (canto inferior do fundo) com deck de granito amarelo
+    granite(ax,S([(-51.5,85.0),(-47.25,85.0),(-47.25,91.5),(-51.4,91.5)]))
+    ax.add_patch(Rectangle((-50.95,86.05+DY),3.0,4.5,fc='#d9c9a3',ec='#9c8457',lw=1,zorder=2))
+    ax.add_patch(Rectangle((-50.7,86.3+DY),2.5,4.0,fc='#2f7fd0',ec='#2a5f9a',lw=1,zorder=2.1))
+    ax.add_patch(Rectangle((-50.6,86.4+DY),2.3,3.8,fc='#4a9be6',ec='none',alpha=0.8,zorder=2.15))
     for k in range(13):
-        yy=93.5+k*0.28+DY; xs=np.linspace(-50.55,-48.35,30)
+        yy=86.5+k*0.28+DY; xs=np.linspace(-50.55,-48.35,30)
         ax.plot(xs,yy+0.05*np.sin(xs*7+k),color='white',alpha=0.22,lw=1,zorder=2.2)
-    ax.add_patch(Circle((-50.25,97.65+DY),0.98,fc='#d9c9a3',ec='#9c8457',lw=1,zorder=2.3))
-    ax.add_patch(Circle((-50.25,97.65+DY),0.85,fc='#5b5f6b',ec='#3e414a',lw=0.8,zorder=2.35))  # pastilha
-    ax.add_patch(Circle((-50.25,97.65+DY),0.68,fc='#3a8ad8',ec='none',zorder=2.4))
-    for a in np.linspace(0,2*math.pi,9)[:-1]: ax.add_patch(Circle((-50.25+0.5*math.cos(a),97.65+DY+0.5*math.sin(a)),0.035,fc='white',zorder=2.5))
+    sc=(-50.25,86.2+DY)
+    ax.add_patch(Circle(sc,0.98,fc='#d9c9a3',ec='#9c8457',lw=1,zorder=2.3))
+    ax.add_patch(Circle(sc,0.85,fc='#5b5f6b',ec='#3e414a',lw=0.8,zorder=2.35))
+    ax.add_patch(Circle(sc,0.68,fc='#3a8ad8',ec='none',zorder=2.4))
+    for a in np.linspace(0,2*math.pi,9)[:-1]: ax.add_patch(Circle((sc[0]+0.5*math.cos(a),sc[1]+0.5*math.sin(a)),0.035,fc='white',zorder=2.5))
     if full:
-        for yy in (91.75,92.45): rect(ax,-48.15,yy+DY,0.62,1.8,'#efe9df','#8a8073',z=9,r=0.08) if False else None
-        rect(ax,-47.95,91.6+DY,0.62,1.75,'#efe9df','#8a8073',z=9,r=0.06); rect(ax,-47.95,91.6+DY+1.3,0.62,0.45,'#dcd3c5','#8a8073',z=9.1)
-    # pergolado + deck porcelanato amadeirado
-    wood(ax,S([(-47.25,96.05),(-42.0,96.05),(-42.0,98.6),(-47.25,98.62)]),'#c08a5a',0.2)
-    rect(ax,-42.45,97.25+DY,0.4,1.3,'#9a6e48','#5c4430',z=9)  # jardineira
-    for x in (-42.35,-42.15): shrub(ax,x,97.9+DY,0.22,'#5b8f3f',None,9.2)
-    # corredor lateral (piso bege) + canteiro junto ao muro
-    floor(ax,S([(-42.0,96.05),(-33.6,96.05),(-33.6,97.15),(-42.0,97.15)]),'#e8cf9e',0.6,'#cdb07c',z=1.5)
-    grass(ax,S([(-42.0,97.15),(-33.6,97.15),(-33.6,98.18),(-42.0,98.44)]),z=1.6)
-    for x in np.arange(-41.4,-34,1.1): shrub(ax,x+R.normal(0,0.15),97.75+DY,R.uniform(0.4,0.6),'#4f8a3c',None,8.5)
-    # vigas do pergolado
-    posts=[(-47.0,96.25),(-47.0,98.35),(-43.0,96.25),(-43.0,98.35)]
-    beams=[[(-47.5,96.25),(-42.6,96.25)],[(-47.5,98.35),(-42.6,98.35)]]+[[(x,95.95),(x,98.65)] for x in np.arange(-47.3,-42.7,0.55)]
-    for b in beams: ax.plot([p[0] for p in b],[p[1]+DY for p in b],color='#6b4a2e',lw=5,alpha=0.85,zorder=24 if full else 3.4,solid_capstyle='butt')
-    for x,y in posts: rect(ax,x-0.1,y-0.1+DY,0.2,0.2,'#5a3d25','#3b2817',z=25 if full else 3.45)
-    # dracenas ao longo do muro do fundo + arbustos floridos
-    for y in (89.0,89.95,90.85): dracena(ax,-50.75,y+DY,0.75)
-    for (x,y) in [(-49.9,89.2),(-47.5,96.4),(-42.6,96.45),(-47.6,90.9)]: flowerbush(ax,x,y+DY,0.5)
-    # caminho de placas sobre a grama
-    for k in range(4): rect(ax,-48.3+k*0.25,90.55-k*0.85+DY,0.8,0.6,'#e3b26f','#b88848',z=2)
+        for yy in (87.0,88.95):
+            rect(ax,-47.95,yy+DY,0.62,1.75,'#efe9df','#8a8073',z=9,r=0.06); rect(ax,-47.95,yy+1.3+DY,0.62,0.45,'#dcd3c5','#8a8073',z=9.1)
+    # ---- pergolado + deck amadeirado (canto superior do fundo)
+    wood(ax,S([(-51.35,93.9),(-47.25,93.9),(-47.25,98.55),(-51.35,98.68)]),'#c08a5a',0.2)
+    rect(ax,-51.2,95.2+DY,0.4,2.2,'#9a6e48','#5c4430',z=9)  # jardineira junto ao muro
+    for y in (95.6,96.3,97.0): shrub(ax,-51.0,y+DY,0.22,'#5b8f3f',None,9.2)
+    posts=[(-50.9,94.2),(-50.9,98.3),(-47.6,94.2),(-47.6,98.3)]
+    beams=[[(x,93.8),(x,98.6)] for x in (-50.9,-47.6)]+[[(-51.25,y),(-47.3,y)] for y in np.arange(94.0,98.5,0.55)]
+    for b in beams: ax.plot([p[0] for p in b],[p[1]+DY for p in b],color='#6b4a2e',lw=5,alpha=0.85,zorder=zb,solid_capstyle='butt')
+    for x,y in posts: rect(ax,x-0.1,y-0.1+DY,0.2,0.2,'#5a3d25','#3b2817',z=zb+0.05)
+    # ---- corredor lateral (piso bege) + canteiro junto ao muro
+    floor(ax,S([(-47.25,96.05),(-33.6,96.05),(-33.6,97.15),(-47.25,97.15)]),'#e8cf9e',0.6,'#cdb07c',z=1.5)
+    grass(ax,S([(-47.25,97.15),(-33.6,97.15),(-33.6,98.18),(-47.25,98.58)]),z=1.6)
+    for x in np.arange(-46.6,-34,1.1): shrub(ax,x+R.normal(0,0.15),97.75+DY,R.uniform(0.4,0.6),'#4f8a3c',None,8.5)
+    # ---- dracenas + arbustos floridos + caminho de placas entre pergolado e piscina
+    for x in (-51.0,-50.2): dracena(ax,x,92.7+DY,0.7)
+    for (x,y) in [(-47.6,93.6),(-47.5,91.9),(-49.3,92.6)]: flowerbush(ax,x,y+DY,0.45)
+    for k in range(3): rect(ax,-48.9+k*0.05,93.25-k*0.85+DY,0.8,0.55,'#e3b26f','#b88848',z=2)
