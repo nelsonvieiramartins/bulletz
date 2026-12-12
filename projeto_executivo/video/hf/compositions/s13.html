@@ -32,22 +32,26 @@
 
   </style>
   <div id="root" data-composition-id="s13" data-width="1080" data-height="1920">
-    <div class="stage" id="s13-stage"><div id="s13-0" class="clip shot" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"><div class="kbw" id="s13-0-kbw"><div class="kb" id="s13-0-kb" style="width:1080px"><img src="assets/photos/int_09.jpg" alt=""></div></div></div><div id="s13-1" class="clip shot" data-start="1.633" data-duration="1.633" data-track-index="1" style="z-index:2"><div class="kbw" id="s13-1-kbw"><div class="kb" id="s13-1-kb" style="width:1080px"><img src="assets/photos/int_08.jpg" alt=""></div></div></div></div><div id="s13-shade" class="shade"></div><div class="txt" id="s13-txt" data-layout-allow-caption-zone><div class="kick" id="s13-k"><i id="s13-kl"></i><span>SUÍTE 2</span></div><h1 class="title" id="s13-t"><span class="w" id="s13-w0">Com</span> <span class="w" id="s13-w1"><em>armários</em></span></h1><p class="sub" id="s13-s">Banheiro com banheira</p></div>
+    <div class="stage" id="s13-stage"><div id="s13-0" class="clip shot" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"><div class="kbw" id="s13-0-kbw"><div class="kb" id="s13-0-kb" style="width:1080px"><img src="assets/photos/int_09.jpg" alt=""></div></div></div><div id="s13-1" class="clip shot" data-start="1.633" data-duration="1.667" data-track-index="1" style="z-index:2"><div class="kbw" id="s13-1-kbw"><div class="kb" id="s13-1-kb" style="width:1080px"><img src="assets/photos/s2b_01.jpg" alt=""></div></div></div><div id="s13-2" class="clip shot" data-start="3.300" data-duration="1.633" data-track-index="1" style="z-index:3"><div class="kbw" id="s13-2-kbw"><div class="kb" id="s13-2-kb" style="width:1080px"><img src="assets/photos/s2b_03.jpg" alt=""></div></div></div></div><div id="s13-shade" class="shade"></div><div class="txt" id="s13-txt" data-layout-allow-caption-zone><div class="kick" id="s13-k"><i id="s13-kl"></i><span>SUÍTE 2</span></div><h1 class="title" id="s13-t"><span class="w" id="s13-w0">Com</span> <span class="w" id="s13-w1"><em>armários</em></span></h1><p class="sub" id="s13-s">Banheiro com banheira</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s13-0-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},0.000);
     tl.fromTo("#s13-0-kb",{x:0},{x:-22,duration:1.633,ease:"none"},0.000);
     tl.fromTo("#s13-1-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},1.633);
-    tl.fromTo("#s13-1-kb",{x:0},{x:22,duration:1.633,ease:"none"},1.633);
+    tl.fromTo("#s13-1-kb",{x:0},{x:22,duration:1.667,ease:"none"},1.633);
     tl.fromTo("#s13-1-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},1.633);
     tl.to("#s13-0-kbw",{x:-320,duration:0.15,ease:"power3.in"},1.483);
+    tl.fromTo("#s13-2-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},3.300);
+    tl.fromTo("#s13-2-kb",{x:0},{x:-22,duration:1.633,ease:"none"},3.300);
+    tl.fromTo("#s13-2-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},3.300);
+    tl.to("#s13-1-kbw",{x:-320,duration:0.15,ease:"power3.in"},3.150);
     tl.fromTo("#s13-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
     tl.fromTo("#s13-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
     tl.fromTo("#s13-t",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},0.320);
     tl.fromTo("#s13-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
-    tl.to("#s13-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},3.067);
-    tl.to("#s13-stage",{x:-340,duration:0.15,ease:"power3.in"},3.117);
+    tl.to("#s13-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},4.733);
+    tl.to("#s13-stage",{x:-340,duration:0.15,ease:"power3.in"},4.783);
     tl.fromTo("#s13-stage",{x:340},{x:0,duration:0.22,ease:"expo.out"},0);
     window.__timelines["s13"] = tl;
   </script>

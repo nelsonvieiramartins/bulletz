@@ -32,7 +32,7 @@
 
   </style>
   <div id="root" data-composition-id="s12" data-width="1080" data-height="1920">
-    <div class="stage" id="s12-stage"><div id="s12-0" class="clip shot" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"><div class="kbw" id="s12-0-kbw"><div class="kb" id="s12-0-kb" style="width:1080px"><img src="assets/photos/int_12.jpg" alt=""></div></div></div><div id="s12-1" class="clip shot" data-start="1.633" data-duration="1.633" data-track-index="1" style="z-index:2"><div class="kbw" id="s12-1-kbw"><div class="kb" id="s12-1-kb" style="width:1080px"><img src="assets/photos/int_16.jpg" alt=""></div></div></div><div id="s12-2" class="clip shot" data-start="3.267" data-duration="2.167" data-track-index="1" style="z-index:3"><div class="kbw" id="s12-2-kbw"><div class="kb" id="s12-2-kb" style="width:3413px"><img src="assets/photos/int_06.jpg" alt=""></div></div></div></div><div id="s12-shade" class="shade"></div><div class="txt" id="s12-txt" data-layout-allow-caption-zone><div class="kick" id="s12-k"><i id="s12-kl"></i><span>SUÍTE MASTER</span></div><h1 class="title" id="s12-t"><span class="w" id="s12-w0">Closet</span> <span class="w" id="s12-w1">e</span> <span class="w" id="s12-w2"><em>banheira</em></span></h1><p class="sub" id="s12-s">Com varanda</p></div>
+    <div class="stage" id="s12-stage"><div id="s12-0" class="clip shot" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"><div class="kbw" id="s12-0-kbw"><div class="kb" id="s12-0-kb" style="width:1080px"><img src="assets/photos/int_12.jpg" alt=""></div></div></div><div id="s12-1" class="clip shot" data-start="1.633" data-duration="1.633" data-track-index="1" style="z-index:2"><div class="kbw" id="s12-1-kbw"><div class="kb" id="s12-1-kb" style="width:1080px"><img src="assets/photos/int_16.jpg" alt=""></div></div></div><div id="s12-2" class="clip shot" data-start="3.267" data-duration="2.167" data-track-index="1" style="z-index:3"><div class="kbw" id="s12-2-kbw"><div class="kb" id="s12-2-kb" style="width:3413px"><img src="assets/photos/mb_02.jpg" alt=""></div></div></div><div id="s12-3" class="clip shot" data-start="5.433" data-duration="1.633" data-track-index="1" style="z-index:4"><div class="kbw" id="s12-3-kbw"><div class="kb" id="s12-3-kb" style="width:1080px"><img src="assets/photos/mb_03.jpg" alt=""></div></div></div></div><div id="s12-shade" class="shade"></div><div class="txt" id="s12-txt" data-layout-allow-caption-zone><div class="kick" id="s12-k"><i id="s12-kl"></i><span>SUÍTE MASTER</span></div><h1 class="title" id="s12-t"><span class="w" id="s12-w0">Closet</span> <span class="w" id="s12-w1">e</span> <span class="w" id="s12-w2"><em>hidromassagem</em></span></h1><p class="sub" id="s12-s">Com varanda</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
@@ -45,14 +45,18 @@
     tl.fromTo("#s12-2-kb",{x:-280},{x:-2053,duration:2.167,ease:"power1.inOut"},3.267);
     tl.fromTo("#s12-2-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},3.267);
     tl.to("#s12-1-kbw",{x:-320,duration:0.15,ease:"power3.in"},3.117);
+    tl.fromTo("#s12-3-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},5.433);
+    tl.fromTo("#s12-3-kb",{x:0},{x:22,duration:1.633,ease:"none"},5.433);
+    tl.fromTo("#s12-3-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},5.433);
+    tl.to("#s12-2-kbw",{x:-320,duration:0.15,ease:"power3.in"},5.283);
     tl.fromTo("#s12-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
     tl.fromTo("#s12-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
     tl.fromTo("#s12-w0",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.320);
     tl.fromTo("#s12-w1",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.410);
     tl.fromTo("#s12-w2",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.500);
     tl.fromTo("#s12-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
-    tl.to("#s12-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},5.233);
-    tl.to("#s12-stage",{x:-340,duration:0.15,ease:"power3.in"},5.283);
+    tl.to("#s12-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},6.867);
+    tl.to("#s12-stage",{x:-340,duration:0.15,ease:"power3.in"},6.917);
     tl.fromTo("#s12-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s12"] = tl;
   </script>
