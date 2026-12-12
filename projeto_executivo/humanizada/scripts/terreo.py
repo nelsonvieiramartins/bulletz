@@ -106,8 +106,8 @@ ax.plot([-22.35,-22.49],[97.98,84.82],color='#4d4741',lw=1.2,dashes=(8,5),zorder
 for n,(pts,_,a,lp) in rooms.items():
     if lp: label(ax,lp[0],lp[1],n,a,12)
 label(ax,-35.7,89.35,'Sala de Estar','27,39 m²',13); label(ax,-36.0,93.65,'Jantar','8,38 m²',11)
-label(ax,-32.4,87.55,'Escada','6,42 m²',10); label(ax,-49.45,88.4,'Piscina',None,12,'#0b3a5e'); label(ax,-50.25,85.2,'Spa',None,9,'#0b3a5e'); label(ax,-49.3,90.9,'Deck granito',None,9,'#6b4a1e')
-label(ax,-25.5,95.2,'Acesso de veículos',None,11); label(ax,-38.5,96.6,'Corredor lateral',None,10,'#6d645a'); label(ax,-49.3,96.2,'Pergolado',None,12,'#5c3f27')
+label(ax,-32.4,87.55,'Escada','6,42 m²',10); label(ax,-49.45,88.4,'Piscina',None,12,'#0b3a5e'); label(ax,-50.25,85.2,'Spa',None,9,'#0b3a5e'); label(ax,-49.3,91.4,'Deck granito',None,9,'#6b4a1e')
+label(ax,-25.5,95.2,'Acesso de veículos',None,11); label(ax,-38.5,96.6,'Corredor lateral',None,10,'#6d645a'); label(ax,-49.2,95.0,'Pergolado',None,12,'#5c3f27')
 label(ax,-34,85.8,'Jardim',None,11,'#3e6b2c'); label(ax,-20.9,92,'Passeio',None,10,'#6d645a')
 ax.text(-18.9,96,'RUA DAS TARUMÃS',rotation=90,fontsize=14,weight='bold',color='white',ha='center',va='center',zorder=30)
 for i in range(5): rect(ax,-51.5+i,84.1,1,0.18,'#2d2a26' if i%2==0 else 'white','#2d2a26',0.8,z=40)
