@@ -273,19 +273,19 @@ CSS = f'''
     .aer img {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .aerlab {{ position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
     .shade {{ position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.5) 300px, rgba(25,42,36,0) 540px, rgba(25,42,36,0) 1150px, rgba(25,42,36,0.88) 1340px, rgba(25,42,36,0.96) 1920px); }}
-    .txt {{ position:absolute; left:120px; top:1290px; width:660px; height:320px; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; }}
-    .kick {{ display:flex; align-items:center; gap:16px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; }}
+      background: linear-gradient(180deg, rgba(25,42,36,0.6) 0px, rgba(25,42,36,0.25) 180px, rgba(25,42,36,0) 320px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
+    .txt {{ position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }}
+    .kick {{ display:flex; align-items:center; gap:14px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .kick i {{ display:block; width:56px; height:4px; background:{GOLD}; transform-origin:0 50%; }}
-    .title {{ color:#fff; font:700 80px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; }}
+    .title {{ color:#fff; font:700 64px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; text-shadow:0 3px 18px rgba(0,0,0,0.45); }}
     .title em {{ color:{GOLD}; font-style:normal; }}
     .w {{ display:inline-block; }}
-    .sub {{ color:{BEIGE}; font:500 34px/1.25 "Montserrat"; margin:0; }}
+    .sub {{ color:{BEIGE}; font:500 28px/1.25 "Montserrat"; margin:0; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .chips {{ display:flex; gap:16px; flex-wrap:wrap; }}
-    .chip {{ display:inline-block; padding:12px 24px; border-radius:40px; background:{GOLD}; color:{GREEN}; font:700 32px "Montserrat"; }}
-    .item {{ display:flex; align-items:center; gap:22px; color:#fff; font:600 34px "Montserrat"; }}
+    .chip {{ display:inline-block; padding:10px 20px; border-radius:40px; background:{GOLD}; color:{GREEN}; font:700 26px "Montserrat"; }}
+    .item {{ display:flex; align-items:center; gap:18px; color:#fff; font:600 30px "Montserrat"; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .item span {{ display:block; }}
-    .tick {{ display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; background:{GOLD}; color:{GREEN}; font:700 28px "Montserrat"; }}
+    .tick {{ display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:{GOLD}; color:{GREEN}; font:700 24px "Montserrat"; }}
     .gl {{ position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; }}
     .gl i {{ position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }}
     .flood {{ position:absolute; inset:0; background:{GREEN}; }}
