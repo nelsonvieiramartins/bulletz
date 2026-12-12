@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
+    .shade { z-index:10; } .txt { z-index:11; } .gl { z-index:12; } .flood { z-index:13; }
+    .stage { position:absolute; inset:0; z-index:0; }
+    .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+    .shot { position:absolute; inset:0; overflow:hidden; }
+    .kbw { position:absolute; inset:0; }
+    .kb { position:absolute; left:0; top:0; height:1920px; transform-origin:50% 45%; }
+    .kb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .bgfill { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:0.55; }
+    .aer { position:absolute; left:120px; top:440px; width:768px; height:486px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; }
+    .aer img { width:100%; height:100%; object-fit:cover; display:block; }
+    .aerlab { position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }
+    .shade { position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.5) 300px, rgba(25,42,36,0) 540px, rgba(25,42,36,0) 760px, rgba(25,42,36,0.9) 1060px, rgba(25,42,36,0.96) 1920px); }
+    .txt { position:absolute; left:120px; top:930px; width:660px; height:318px; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; }
+    .kick { display:flex; align-items:center; gap:16px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; }
+    .kick i { display:block; width:56px; height:4px; background:#D5C09B; transform-origin:0 50%; }
+    .title { color:#fff; font:700 80px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; }
+    .title em { color:#D5C09B; font-style:normal; }
+    .w { display:inline-block; }
+    .sub { color:#F5F0E8; font:500 34px/1.25 "Montserrat"; margin:0; }
+    .chips { display:flex; gap:16px; flex-wrap:wrap; }
+    .chip { display:inline-block; padding:12px 24px; border-radius:40px; background:#D5C09B; color:#192A24; font:700 32px "Montserrat"; }
+    .item { display:flex; align-items:center; gap:22px; color:#fff; font:600 34px "Montserrat"; }
+    .item span { display:block; }
+    .tick { display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; background:#D5C09B; color:#192A24; font:700 28px "Montserrat"; }
+    .gl { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; }
+    .gl i { position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }
+    .flood { position:absolute; inset:0; background:#192A24; }
+
+  </style>
+  <div id="root" data-composition-id="s04" data-width="1080" data-height="1920">
+    <div class="stage" id="s04-stage"><video id="s04-0" class="clip holo" muted playsinline src="assets/holo/s04-0.mp4" data-start="0.000" data-duration="4.367" data-track-index="1" style="z-index:1"></video></div><div id="s04-shade" class="shade"></div><div class="txt" id="s04-txt"><div class="kick" id="s04-k"><i id="s04-kl"></i><span>TOUR 3D DA CASA</span></div><h1 class="title" id="s04-t"><em id="s04-num">400</em> m² de terreno</h1><p class="sub" id="s04-s">290 m² construídos</p></div><div class="gl" id="s04-gl"><i id="s04-g0" style="top:310px;height:40px"></i><i id="s04-g1" style="top:520px;height:18px"></i><i id="s04-g2" style="top:760px;height:70px"></i><i id="s04-g3" style="top:980px;height:24px"></i><i id="s04-g4" style="top:1190px;height:50px"></i><i id="s04-g5" style="top:1500px;height:30px"></i></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s04-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
+    tl.fromTo("#s04-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
+    tl.fromTo("#s04-t",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},0.320);
+    const cnt={v:0}; tl.fromTo(cnt,{v:0},{v:400,duration:1.6,ease:"expo.out",onUpdate:()=>{document.querySelector("#s04-num").textContent=Math.round(cnt.v);}},0.320);
+    tl.fromTo("#s04-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
+    tl.to("#s04-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},4.167);
+    tl.fromTo("#s04-stage",{x:-36},{x:0,duration:0.3,ease:"steps(6)"},0);
+    tl.fromTo("#s04-g0",{opacity:0.9,x:120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.fromTo("#s04-g1",{opacity:0.9,x:-120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.fromTo("#s04-g2",{opacity:0.9,x:120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.fromTo("#s04-g3",{opacity:0.9,x:-120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.fromTo("#s04-g4",{opacity:0.9,x:120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.fromTo("#s04-g5",{opacity:0.9,x:-120},{opacity:0,x:0,duration:0.3,ease:"steps(5)"},0);
+    tl.to("#s04-stage",{opacity:0,duration:0.15,ease:"power2.in"},4.217);
+    window.__timelines["s04"] = tl;
+  </script>
+</template>

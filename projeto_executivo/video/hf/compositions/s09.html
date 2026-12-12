@@ -1,0 +1,56 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
+    .shade { z-index:10; } .txt { z-index:11; } .gl { z-index:12; } .flood { z-index:13; }
+    .stage { position:absolute; inset:0; z-index:0; }
+    .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+    .shot { position:absolute; inset:0; overflow:hidden; }
+    .kbw { position:absolute; inset:0; }
+    .kb { position:absolute; left:0; top:0; height:1920px; transform-origin:50% 45%; }
+    .kb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .bgfill { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:0.55; }
+    .aer { position:absolute; left:120px; top:440px; width:768px; height:486px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; }
+    .aer img { width:100%; height:100%; object-fit:cover; display:block; }
+    .aerlab { position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }
+    .shade { position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.5) 300px, rgba(25,42,36,0) 540px, rgba(25,42,36,0) 760px, rgba(25,42,36,0.9) 1060px, rgba(25,42,36,0.96) 1920px); }
+    .txt { position:absolute; left:120px; top:930px; width:660px; height:318px; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; }
+    .kick { display:flex; align-items:center; gap:16px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; }
+    .kick i { display:block; width:56px; height:4px; background:#D5C09B; transform-origin:0 50%; }
+    .title { color:#fff; font:700 80px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; }
+    .title em { color:#D5C09B; font-style:normal; }
+    .w { display:inline-block; }
+    .sub { color:#F5F0E8; font:500 34px/1.25 "Montserrat"; margin:0; }
+    .chips { display:flex; gap:16px; flex-wrap:wrap; }
+    .chip { display:inline-block; padding:12px 24px; border-radius:40px; background:#D5C09B; color:#192A24; font:700 32px "Montserrat"; }
+    .item { display:flex; align-items:center; gap:22px; color:#fff; font:600 34px "Montserrat"; }
+    .item span { display:block; }
+    .tick { display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; background:#D5C09B; color:#192A24; font:700 28px "Montserrat"; }
+    .gl { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; }
+    .gl i { position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }
+    .flood { position:absolute; inset:0; background:#192A24; }
+
+  </style>
+  <div id="root" data-composition-id="s09" data-width="1080" data-height="1920">
+    <div class="stage" id="s09-stage"><video id="s09-0" class="clip holo" muted playsinline src="assets/holo/s09-0.mp4" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"></video><div id="s09-1" class="clip shot" data-start="1.333" data-duration="2.500" data-track-index="1" style="z-index:2"><div class="kbw" id="s09-1-kbw"><div class="kb" id="s09-1-kb" style="width:1080px"><img src="assets/photos/ext_11.jpg" alt=""></div></div></div><div id="s09-2" class="clip shot" data-start="3.833" data-duration="1.633" data-track-index="1" style="z-index:3"><div class="kbw" id="s09-2-kbw"><div class="kb" id="s09-2-kb" style="width:1080px"><img src="assets/photos/ext_02.jpg" alt=""></div></div></div></div><div id="s09-shade" class="shade"></div><div class="txt" id="s09-txt"><div class="kick" id="s09-k"><i id="s09-kl"></i><span>LAZER PRIVATIVO</span></div><h1 class="title" id="s09-t"><span class="w" id="s09-w0">Piscina</span> <span class="w" id="s09-w1"><em>privativa</em></span></h1><p class="sub" id="s09-s">Para curtir em família</p></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s09-1-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},1.333);
+    tl.fromTo("#s09-1-kb",{x:0},{x:22,duration:2.500,ease:"none"},1.333);
+    tl.fromTo("#s09-1",{clipPath:"circle(0px at 540px 703px)"},{clipPath:"circle(2300px at 540px 703px)",duration:0.3,ease:"power2.in"},1.333);
+    tl.fromTo("#s09-2-kb",{scale:1.12},{scale:1.0,duration:0.55,ease:"expo.out"},3.833);
+    tl.fromTo("#s09-2-kb",{x:0},{x:-22,duration:1.633,ease:"none"},3.833);
+    tl.fromTo("#s09-2-kbw",{x:320},{x:0,duration:0.22,ease:"expo.out"},3.833);
+    tl.to("#s09-1-kbw",{x:-320,duration:0.15,ease:"power3.in"},3.683);
+    tl.fromTo("#s09-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
+    tl.fromTo("#s09-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
+    tl.fromTo("#s09-w0",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.320);
+    tl.fromTo("#s09-w1",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.410);
+    tl.fromTo("#s09-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
+    tl.to("#s09-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},5.267);
+    tl.to("#s09-stage",{opacity:0,duration:0.15,ease:"power2.in"},5.317);
+    tl.fromTo("#s09-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
+    window.__timelines["s09"] = tl;
+  </script>
+</template>
