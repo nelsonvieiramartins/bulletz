@@ -24,7 +24,7 @@
 
 ## Medido vs. olhado
 - `check`: ok. Avisos mantidos: `timeline_track_too_dense` em brand.html (14 chips temporizados; é intencional) e `container_overflow` informativo no bloco de cor da cena 14.
-- Texto dentro da área segura de Reels/TikTok (y 288–1248, x 120–888/780); o `check` não acusou `outside_safe_zone`.
+- Títulos movidos para a faixa inferior (y 1290–1610) a pedido, para não cobrir as fotos; o `check` avisa `outside_safe_zone` (a legenda do Reels/TikTok pode encostar no texto). Mantido de propósito.
 - Som: −13,8 LUFS integrado e pico real de −1,2 dBTP após loudnorm, sem clipping. Foi medido, não ouvido.
 - Folhas de revisão (beats, cortes e largura de celular) e o snapshot da íris foram olhados.
 

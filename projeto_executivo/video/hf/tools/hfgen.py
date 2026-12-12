@@ -202,7 +202,7 @@ def scene_html(s, iris):
         if s.get('s'): T.append(f'<p class="sub" id="{sid}-s">{s["s"]}</p>')
         if s.get('chips'):
             T.append('<div class="chips">' + ''.join(f'<span class="chip" id="{sid}-c{j}">{c}</span>' for j, c in enumerate(s['chips'])) + '</div>')
-    L.append(f'<div class="txt" id="{sid}-txt">' + ''.join(T) + '</div>')
+    L.append(f'<div class="txt" id="{sid}-txt" data-layout-allow-caption-zone>' + ''.join(T) + '</div>')
     # ---- text motion (entrances vary by scene)
     e = s['enter']; t0 = 0.0 if e == 'hook' else 0.12
     if e != 'hook':
@@ -273,8 +273,8 @@ CSS = f'''
     .aer img {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .aerlab {{ position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
     .shade {{ position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.5) 300px, rgba(25,42,36,0) 540px, rgba(25,42,36,0) 760px, rgba(25,42,36,0.9) 1060px, rgba(25,42,36,0.96) 1920px); }}
-    .txt {{ position:absolute; left:120px; top:930px; width:660px; height:318px; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; }}
+      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.5) 300px, rgba(25,42,36,0) 540px, rgba(25,42,36,0) 1150px, rgba(25,42,36,0.88) 1340px, rgba(25,42,36,0.96) 1920px); }}
+    .txt {{ position:absolute; left:120px; top:1290px; width:660px; height:320px; display:flex; flex-direction:column; justify-content:flex-end; gap:14px; }}
     .kick {{ display:flex; align-items:center; gap:16px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; }}
     .kick i {{ display:block; width:56px; height:4px; background:{GOLD}; transform-origin:0 50%; }}
     .title {{ color:#fff; font:700 80px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; }}
