@@ -20,7 +20,7 @@ SC = [
       shots=[('fach_02', 6)], out='whip'),
  dict(id='s03', k='CONDOMÍNIO FECHADO', t='Jardins *Lisboa*', s='Condomínio da FGR em Goiânia', enter='ink', logo=True,
       shots=[('placa', 6)], out='swap'),
- dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True,
+ dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True, big=True,
       items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Acesso pela GO-040'],
       shots=[('aerial', 10)], out='cut'),
  dict(id='s05', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
@@ -47,7 +47,7 @@ SC = [
  # ---------- piso superior
  dict(id='s15', k='PISO SUPERIOR', t='*3* suítes + home office', s='Todas as suítes com banheiro', enter='word',
       shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3', 'S:Sala Íntima'), 'PISO SUPERIOR'), 5)], out='swap'),
- dict(id='s16', k='PISO SUPERIOR', t='Sala Home *Office*', s='Com painel e ar-condicionado', enter='ink',
+ dict(id='s16', k='PISO SUPERIOR', t='Sala Home *Office*', s='Com painel e prateleiras', enter='ink',
       shots=[(holo(('S:Sala Íntima',), 'SALA HOME OFFICE'), 4), ('off_02', 4), ('off_01', 4)], out='swap'),
  dict(id='s17', k='SUÍTE MASTER', t='Quarto com *varanda*', s=None, enter='line',
       shots=[(holo(('S:Suíte 1', 'S:Varanda'), 'SUÍTE MASTER'), 4), ('int_10', 4), ('int_12', 4)], out='swap'),
@@ -233,7 +233,7 @@ def scene_html(s, iris):
         if s.get('s'): T.append(f'<p class="sub" id="{sid}-s">{s["s"]}</p>')
         if s.get('chips'):
             T.append('<div class="chips">' + ''.join(f'<span class="chip" id="{sid}-c{j}">{c}</span>' for j, c in enumerate(s['chips'])) + '</div>')
-    L.append(f'<div class="txt" id="{sid}-txt" data-layout-allow-caption-zone>' + ''.join(T) + '</div>')
+    L.append(f'<div class="txt{" big" if s.get("big") else ""}" id="{sid}-txt" data-layout-allow-caption-zone>' + ''.join(T) + '</div>')
     if s.get('logo'):
         L.append(f'<div class="logo" id="{sid}-logo" data-layout-allow-caption-zone><img src="assets/photos/logo.png" alt="Logo Jardins Lisboa"></div>')
         a(f'tl.fromTo("#{sid}-logo",{{opacity:0,y:20}},{{opacity:1,y:0,duration:0.5,ease:"expo.out"}},0.3);')
@@ -290,12 +290,13 @@ def scene_html(s, iris):
         a(f'tl.fromTo("#{sid}-stage",{{x:340}},{{x:0,duration:0.22,ease:"expo.out"}},0);')
     if prev_out == 'swap':
         a(f'tl.fromTo("#{sid}-stage",{{opacity:0}},{{opacity:1,duration:0.15,ease:"power2.out"}},0);')
-    body = f'<div class="stage" id="{sid}-stage">' + ''.join(x for x in L if 'class="shade"' not in x and 'class="txt"' not in x and 'class="logo"' not in x and 'class="gl"' not in x and 'class="flood"' not in x) + '</div>' + \
-        ''.join(x for x in L if 'class="shade"' in x or 'class="txt"' in x or 'class="logo"' in x or 'class="gl"' in x or 'class="flood"' in x)
+    body = f'<div class="stage" id="{sid}-stage">' + ''.join(x for x in L if 'class="shade"' not in x and 'class="txt' not in x and 'class="logo"' not in x and 'class="gl"' not in x and 'class="flood"' not in x) + '</div>' + \
+        ''.join(x for x in L if 'class="shade"' in x or 'class="txt' in x or 'class="logo"' in x or 'class="gl"' in x or 'class="flood"' in x)
     return wrap(sid, d, body, '\n    '.join(JS), holo_first)
 CSS = f'''
     #root {{ position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }}
-    .shade {{ z-index:10; }} .txt {{ z-index:11; }} .logo {{ z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); }} .logo img {{ width:100%; height:100%; object-fit:contain; display:block; }}
+    .shade {{ z-index:10; }} .txt {{ z-index:11; }}
+    .txt.big {{ top:1150px; height:490px; gap:14px; }} .txt.big .item {{ font-size:42px; gap:22px; }} .txt.big .tick {{ width:56px; height:56px; font-size:32px; }} .txt.big .kick {{ font-size:32px; }} .logo {{ z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); }} .logo img {{ width:100%; height:100%; object-fit:contain; display:block; }}
     .plc {{ position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid {GOLD}; outline-offset:6px; }} .plc img {{ width:100%; height:100%; object-fit:cover; display:block; }} .gl {{ z-index:12; }} .flood {{ z-index:13; }}
     .stage {{ position:absolute; inset:0; z-index:0; }}
     .holo {{ position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }}
