@@ -15,35 +15,39 @@ def holo(focus=(), label=None, spin=0):
 # ---------------- storyboard (beats) ----------------
 SC = [
  dict(id='s01', k='JARDINS LISBOA · GOIÂNIA', t='Mais que uma *casa*.', s='Um estilo de vida.', enter='hook',
-      shots=[('ext_07', 4), ('ext_03', 4)], out='whip'),
+      shots=[('fach_03', 4), ('fach_02', 4)], out='whip'),
  dict(id='s02', k='CASA PARA LOCAÇÃO', t='R$ *8.000*/mês', s=None, chips=['Sem fiador', 'Pronta para morar'], enter='line',
-      shots=[('ext_01', 6)], out='whip'),
+      shots=[('fach_01', 6)], out='whip'),
  dict(id='s03', k='CONDOMÍNIO FECHADO', t='Segurança *24h*', s='Áreas verdes · lago de pesca', enter='ink',
       shots=[('aerial', 6)], out='cut'),
  dict(id='s04', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
       shots=[(holo(spin=40), 8)], out='swap'),
  dict(id='s05', k='TÉRREO', t='Garagem *coberta*', s='Entrada em pedra portuguesa', enter='word',
-      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 3), ('int_19', 4)], out='swap'),
+      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 3), ('int_19', 3)], out='swap'),
  dict(id='s06', k='TÉRREO', t='Sala ampla e *integrada*', s='Pé-direito duplo · luz natural', enter='ink',
-      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 3), ('int_18', 4), ('int_15', 3)], out='swap'),
- dict(id='s07', k='TÉRREO', t='Cozinha com armários *completos*', s=None, enter='line',
-      shots=[(holo(('T:Cozinha',), 'COZINHA'), 5)], out='swap'),
+      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 3), ('int_18', 3), ('int_15', 3)], out='swap'),
+ dict(id='s07', k='TÉRREO', t='Cozinha com armários *completos*', s='Ilha em granito', enter='line',
+      shots=[(holo(('T:Cozinha',), 'COZINHA'), 3), ('coz_02', 3), ('coz_01', 3), ('coz_03', 3)], out='swap'),
  dict(id='s08', k='LAZER PRIVATIVO', t='Área *gourmet* completa', s='Com churrasqueira', enter='word',
-      shots=[(holo(('T:Varanda',), 'ÁREA GOURMET'), 5)], out='swap'),
+      shots=[(holo(('T:Varanda',), 'ÁREA GOURMET'), 3), ('gou_02', 4), ('gou_03', 3), ('gou_01', 3)], out='swap'),
  dict(id='s09', k='LAZER PRIVATIVO', t='Piscina *privativa*', s='Para curtir em família', enter='ink',
-      shots=[(holo(('Piscina',), 'PISCINA'), 3), ('ext_11', 4), ('ext_02', 3)], out='swap'),
+      shots=[(holo(('Piscina',), 'PISCINA'), 3), ('ext_11', 3), ('ext_02', 3)], out='swap'),
  dict(id='s10', k='ÁREA EXTERNA', t='Pergolado e *jardim*', s='Deck e paisagismo', enter='line',
-      shots=[(holo(('Pergolado',), 'PERGOLADO'), 3), ('ext_04', 3), ('ext_08', 3)], out='swap'),
- dict(id='s11', k='PAVIMENTO SUPERIOR', t='*3* suítes', s='Com armários e iluminação', enter='word',
-      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3'), '3 SUÍTES'), 4), ('int_12', 3), ('int_10', 3), ('int_17', 3)], out='whip'),
- dict(id='s12', k='PAVIMENTO SUPERIOR', t='Closet com *armários*', s=None, enter='ink',
-      shots=[('int_16', 3), ('int_01', 3)], out='swap'),
- dict(id='s13', k='PAVIMENTO SUPERIOR', t='Banheira de *hidromassagem*', s='Banheiros com armários e box', enter='line',
-      shots=[(holo(('S:Banho 1',), 'HIDROMASSAGEM'), 3), ('int_06', 4), ('int_04', 3), ('int_05', 3)], out='swap'),
- dict(id='s14', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
+      shots=[(holo(('Pergolado',), 'PERGOLADO'), 3), ('ext_04', 3)], out='swap'),
+ dict(id='s11', k='PAVIMENTO SUPERIOR', t='*3* suítes', s='Todas com banheiro', enter='word',
+      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3'), '3 SUÍTES'), 4)], out='swap'),
+ dict(id='s12', k='SUÍTE MASTER', t='Closet e *banheira*', s='Com varanda', enter='ink',
+      shots=[('int_12', 3), ('int_16', 3), ('int_06', 4)], out='whip'),
+ dict(id='s13', k='SUÍTE 2', t='Com *armários*', s='Banheiro com banheira', enter='line',
+      shots=[('int_09', 3), ('int_08', 3)], out='whip'),
+ dict(id='s14', k='SUÍTE 1', t='Quarto com *banheiro*', s='Box de vidro', enter='word',
+      shots=[('s1_quarto', 3), ('s1_banho', 3)], out='whip'),
+ dict(id='s15', k='HOME OFFICE', t='Espaço para *trabalhar*', s='Com painel e ar-condicionado', enter='ink',
+      shots=[('off_02', 3), ('off_01', 3)], out='swap'),
+ dict(id='s16', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
       items=['3 suítes + home office', 'Piscina privativa', 'Área gourmet com churrasqueira', 'Garagem coberta'],
       shots=[(holo(spin=60), 8)], out='flood'),
- dict(id='s15', t='END', enter='end', shots=[('end', 18)], out='end'),
+ dict(id='s17', t='END', enter='end', shots=[('end', 14)], out='end'),
 ]
 b = 0
 for s in SC:
@@ -80,7 +84,7 @@ def assets():
     A = PRJ + '/assets'
     for d in ('photos', 'holo', 'audio'): os.makedirs(f'{A}/{d}', exist_ok=True)
     # photos: real files, resized to 1920 px on the long side (no grading)
-    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end')} | {'ext_03'})
+    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end')} | {'fach_03'})
     for n in names:
         im = cv2.imread(f'photos/{n}.jpg'); h, w = im.shape[:2]; s = min(1.0, 2160 / max(h, w))
         cv2.imwrite(f'{A}/photos/{n}.jpg', cv2.resize(im, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
@@ -88,7 +92,7 @@ def assets():
     # pre-blurred backdrops (blur baked into the file, not a CSS filter)
     a = cv2.imread('photos/aer_01.jpg'); a = cv2.resize(a, (int(1920 * a.shape[1] / a.shape[0]), 1920)); x = (a.shape[1] - W) // 2
     cv2.imwrite(f'{A}/photos/aerial_bg.jpg', cv2.GaussianBlur(a[:, x:x + W], (0, 0), 40))
-    e = cv2.imread('photos/ext_03.jpg'); s_ = 1920 / e.shape[0]; e = cv2.resize(e, (int(e.shape[1] * s_), 1920)); x = (e.shape[1] - W) // 2
+    e = cv2.imread('photos/fach_03.jpg'); s_ = 1920 / e.shape[0]; e = cv2.resize(e, (int(e.shape[1] * s_), 1920)); x = (e.shape[1] - W) // 2
     cv2.imwrite(f'{A}/photos/end_bg.jpg', cv2.GaussianBlur(e[:, x:x + W], (0, 0), 30))
     # hologram clips
     os.makedirs('out/hf', exist_ok=True); jobs = []; iris = {}
@@ -273,7 +277,7 @@ CSS = f'''
     .aer img {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .aerlab {{ position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
     .shade {{ position:absolute; inset:0; pointer-events:none;
-      background: linear-gradient(180deg, rgba(25,42,36,0.6) 0px, rgba(25,42,36,0.25) 180px, rgba(25,42,36,0) 320px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
+      background: linear-gradient(180deg, rgba(25,42,36,0.8) 0px, rgba(25,42,36,0.55) 260px, rgba(25,42,36,0) 440px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
     .txt {{ position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }}
     .kick {{ display:flex; align-items:center; gap:14px; color:{GOLD}; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .kick i {{ display:block; width:56px; height:4px; background:{GOLD}; transform-origin:0 50%; }}
@@ -282,7 +286,7 @@ CSS = f'''
     .w {{ display:inline-block; }}
     .sub {{ color:{BEIGE}; font:500 28px/1.25 "Montserrat"; margin:0; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .chips {{ display:flex; gap:16px; flex-wrap:wrap; }}
-    .chip {{ display:inline-block; padding:10px 20px; border-radius:40px; background:{GOLD}; color:{GREEN}; font:700 26px "Montserrat"; }}
+    .chip {{ display:inline-block; padding:10px 20px; border-radius:40px; background:{GOLD}; color:{GREEN}; font:700 28px "Montserrat"; }}
     .item {{ display:flex; align-items:center; gap:18px; color:#fff; font:600 30px "Montserrat"; text-shadow:0 2px 10px rgba(0,0,0,0.5); }}
     .item span {{ display:block; }}
     .tick {{ display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:{GOLD}; color:{GREEN}; font:700 24px "Montserrat"; }}
