@@ -18,38 +18,51 @@ SC = [
       shots=[('fach_03', 5)], out='whip'),
  dict(id='s02', k='CASA PARA LOCAÇÃO', t='R$ *8.000*/mês', s=None, chips=['Sem fiador', 'Pronta para morar'], enter='line',
       shots=[('fach_02', 6)], out='whip'),
- dict(id='s03', k='CONDOMÍNIO FECHADO', t='Segurança *24h*', s='Áreas verdes · lago de pesca', enter='ink',
-      shots=[('aerial', 6)], out='cut'),
- dict(id='s04', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
+ dict(id='s03', k='CONDOMÍNIO FECHADO', t='Jardins *Lisboa*', s='Condomínio da FGR em Goiânia', enter='ink', logo=True,
+      shots=[('placa', 6)], out='swap'),
+ dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True,
+      items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Acesso pela GO-040'],
+      shots=[('aerial', 10)], out='cut'),
+ dict(id='s05', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
       shots=[(holo(spin=40), 8)], out='swap'),
- dict(id='s05', k='TÉRREO', t='Garagem *coberta*', s='Entrada em pedra portuguesa', enter='word',
-      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 4), ('int_19', 5)], out='swap'),
- dict(id='s06', k='TÉRREO', t='Sala ampla e *integrada*', s='Pé-direito duplo · luz natural', enter='ink',
-      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 4), ('int_18', 5)], out='swap'),
- dict(id='s07', k='TÉRREO', t='Cozinha com armários *completos*', s='Ilha em granito', enter='line',
-      shots=[(holo(('T:Cozinha',), 'COZINHA'), 4), ('coz_02', 4), ('coz_01', 4)], out='swap'),
- dict(id='s08', k='TÉRREO', t='Home *office*', s='Com painel e ar-condicionado', enter='word',
-      shots=[(holo(('T:Quarto',), 'HOME OFFICE'), 4), ('off_02', 4), ('off_01', 4)], out='swap'),
- dict(id='s09', k='LAZER PRIVATIVO', t='Área *gourmet* completa', s='Com churrasqueira', enter='ink',
-      shots=[(holo(('T:Varanda',), 'ÁREA GOURMET'), 4), ('gou_02', 5), ('gou_03', 4)], out='swap'),
- dict(id='s10', k='LAZER PRIVATIVO', t='Piscina *privativa*', s='Para curtir em família', enter='line',
-      shots=[(holo(('Piscina',), 'PISCINA'), 4), ('ext_11', 4)], out='swap'),
- dict(id='s11', k='ÁREA EXTERNA', t='Pergolado e *jardim*', s='Deck e paisagismo', enter='word',
-      shots=[(holo(('Pergolado',), 'PERGOLADO'), 4), ('ext_04', 4)], out='swap'),
- dict(id='s12', k='PAVIMENTO SUPERIOR', t='*3* suítes e sala íntima', s='Todas as suítes com banheiro', enter='ink',
-      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3', 'S:Sala Íntima'), 'PAVIMENTO SUPERIOR'), 5)], out='swap'),
- dict(id='s13', k='PAVIMENTO SUPERIOR', t='Sala *íntima*', s='Entre as suítes', enter='line',
-      shots=[(holo(('S:Sala Íntima',), 'SALA ÍNTIMA'), 5)], out='swap'),
- dict(id='s14', k='SUÍTE MASTER', t='Closet e *hidromassagem*', s='Com varanda', enter='word',
-      shots=[(holo(('S:Suíte 1', 'S:Closet', 'S:Banho 1', 'S:Varanda'), 'SUÍTE MASTER'), 4), ('int_12', 4), ('int_16', 4), ('mb_02', 5)], out='whip'),
- dict(id='s15', k='SUÍTE 2', t='Com *armários*', s='Banheiro com banheira', enter='ink',
-      shots=[('int_09', 4), ('s2b_03', 4)], out='whip'),
- dict(id='s16', k='SUÍTE 1', t='Quarto com *banheiro*', s='Box de vidro', enter='line',
-      shots=[('s1_quarto', 5), ('s1_banho', 4)], out='swap'),
- dict(id='s17', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
-      items=['3 suítes + home office', 'Piscina privativa', 'Área gourmet com churrasqueira', 'Garagem coberta'],
+ # ---------- piso inferior
+ dict(id='s06', k='PISO INFERIOR', t='Garagem *coberta*', s='Entrada em pedra portuguesa', enter='word',
+      shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 4), ('int_19', 5), ('fach_01', 5)], out='swap'),
+ dict(id='s07', k='PISO INFERIOR', t='Sala ampla e *integrada*', s='Pé-direito duplo · luz natural', enter='ink',
+      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 4), ('int_18', 5), ('int_15', 4)], out='swap'),
+ dict(id='s08', k='PISO INFERIOR', t='Cozinha com armários *completos*', s='Ilha em granito', enter='line',
+      shots=[(holo(('T:Cozinha',), 'COZINHA'), 4), ('coz_02', 4), ('coz_01', 4), ('coz_03', 4)], out='swap'),
+ dict(id='s09', k='PISO INFERIOR', t='Varanda *gourmet*', s='Com churrasqueira', enter='word',
+      shots=[(holo(('T:Varanda',), 'VARANDA GOURMET'), 4), ('gou_02', 5), ('gou_03', 4), ('gou_01', 4)], out='swap'),
+ dict(id='s10', k='LAZER PRIVATIVO', t='Piscina *privativa*', s='Com spa', enter='ink',
+      shots=[(holo(('Piscina',), 'PISCINA'), 4), ('ext_03', 5), ('ext_07', 4), ('ext_11', 4), ('ext_02', 4)], out='swap'),
+ dict(id='s11', k='ÁREA EXTERNA', t='Pergolado e *jardim*', s='Deck e paisagismo', enter='line',
+      shots=[(holo(('Pergolado',), 'PERGOLADO'), 4), ('ext_08', 5), ('ext_10', 5), ('ext_06', 4), ('ext_09', 4)], out='swap'),
+ dict(id='s12', k='PISO INFERIOR', t='*Lavanderia*', s='Com armários e tanque', enter='word',
+      shots=[(holo(('T:Área de Serviço',), 'LAVANDERIA'), 4), ('lav_01', 5)], out='swap'),
+ dict(id='s13', k='PISO INFERIOR', t='*Depósito*', s='Espaço extra para guardar', enter='ink',
+      shots=[(holo(('T:Depósito',), 'DEPÓSITO'), 4), ('dep_01', 4)], out='swap'),
+ dict(id='s14', k='PISO INFERIOR', t='Banheiros *externos*', s=None, enter='line',
+      shots=[(holo(('T:Banho',), 'BANHEIROS'), 4), ('ban_01', 5)], out='swap'),
+ # ---------- piso superior
+ dict(id='s15', k='PISO SUPERIOR', t='*3* suítes + home office', s='Todas as suítes com banheiro', enter='word',
+      shots=[(holo(('S:Suíte 1', 'S:Suíte 2', 'S:Suíte 3', 'S:Sala Íntima'), 'PISO SUPERIOR'), 5)], out='swap'),
+ dict(id='s16', k='PISO SUPERIOR', t='Sala Home *Office*', s='Com painel e ar-condicionado', enter='ink',
+      shots=[(holo(('S:Sala Íntima',), 'SALA HOME OFFICE'), 4), ('off_02', 4), ('off_01', 4)], out='swap'),
+ dict(id='s17', k='SUÍTE MASTER', t='Quarto com *varanda*', s=None, enter='line',
+      shots=[(holo(('S:Suíte 1', 'S:Varanda'), 'SUÍTE MASTER'), 4), ('int_10', 4), ('int_12', 4)], out='swap'),
+ dict(id='s18', k='SUÍTE MASTER', t='*Closet*', s='Com armários e gaveteiros', enter='word',
+      shots=[(holo(('S:Closet',), 'CLOSET'), 3), ('int_16', 4), ('int_02', 4), ('int_01', 4)], out='swap'),
+ dict(id='s19', k='SUÍTE MASTER', t='Banheira de *hidromassagem*', s='Box de vidro e bancada dupla', enter='ink',
+      shots=[(holo(('S:Banho 1',), 'BANHO MASTER'), 3), ('mb_02', 5), ('mb_01', 4), ('mb_03', 4), ('int_05', 4), ('int_08', 4)], out='swap'),
+ dict(id='s20', k='SUÍTE 1', t='Quarto com *banheiro*', s='Box de vidro', enter='line',
+      shots=[(holo(('S:Suíte 2', 'S:Banho 2'), 'SUÍTE 1'), 4), ('s1_quarto', 5), ('s1_banho', 4)], out='swap'),
+ dict(id='s21', k='SUÍTE 2', t='Quarto com *armários*', s='Banheiro com banheira', enter='word',
+      shots=[(holo(('S:Suíte 3', 'S:Banho 3'), 'SUÍTE 2'), 4), ('int_09', 4), ('int_14', 4), ('int_17', 4), ('s2b_01', 4), ('s2b_03', 4)], out='swap'),
+ dict(id='s22', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
+      items=['3 suítes + home office', 'Piscina privativa', 'Varanda gourmet com churrasqueira', 'Garagem coberta'],
       shots=[(holo(spin=60), 8)], out='flood'),
- dict(id='s18', t='END', enter='end', shots=[('end', 14)], out='end'),
+ dict(id='s23', t='END', enter='end', shots=[('end', 14)], out='end'),
 ]
 b = 0
 for s in SC:
@@ -86,11 +99,16 @@ def assets():
     A = PRJ + '/assets'
     for d in ('photos', 'holo', 'audio'): os.makedirs(f'{A}/{d}', exist_ok=True)
     # photos: real files, resized to 1920 px on the long side (no grading)
-    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end')} | {'fach_03'})
+    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end', 'placa')} | {'fach_03'})
     for n in names:
         im = cv2.imread(f'photos/{n}.jpg'); h, w = im.shape[:2]; s = min(1.0, 2160 / max(h, w))
         cv2.imwrite(f'{A}/photos/{n}.jpg', cv2.resize(im, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
     shutil.copy('photos/aer_01.jpg', f'{A}/photos/aerial.jpg')
+    shutil.copy('photos/cond_placa.jpg', f'{A}/photos/placa.jpg')
+    shutil.copy('logo_jl.png', f'{A}/photos/logo.png')
+    p_ = cv2.imread('photos/cond_placa.jpg'); k_ = max(W / p_.shape[1], H / p_.shape[0]); p_ = cv2.resize(p_, (int(p_.shape[1] * k_) + 1, int(p_.shape[0] * k_) + 1))
+    x_ = (p_.shape[1] - W) // 2; y_ = (p_.shape[0] - H) // 2
+    cv2.imwrite(f'{A}/photos/placa_bg.jpg', cv2.GaussianBlur(p_[y_:y_ + H, x_:x_ + W], (0, 0), 40))
     # pre-blurred backdrops (blur baked into the file, not a CSS filter)
     a = cv2.imread('photos/aer_01.jpg'); a = cv2.resize(a, (int(1920 * a.shape[1] / a.shape[0]), 1920)); x = (a.shape[1] - W) // 2
     cv2.imwrite(f'{A}/photos/aerial_bg.jpg', cv2.GaussianBlur(a[:, x:x + W], (0, 0), 40))
@@ -160,6 +178,13 @@ def scene_html(s, iris):
                      f'data-start="{st:.3f}" data-duration="{dur:.3f}" data-track-index="1" style="z-index:{z}"></video>')
             continue
         src = sh['src']
+        if src == 'placa':
+            L.append(f'<div id="{sh["id"]}" class="clip shot" data-start="{st:.3f}" data-duration="{dur:.3f}" data-track-index="1" style="z-index:{z}">'
+                     f'<img class="bgfill" src="assets/photos/placa_bg.jpg" alt="">'
+                     f'<div class="plc" id="{sh["id"]}-card"><img src="assets/photos/placa.jpg" alt="Entrada do Jardins Lisboa"></div></div>')
+            a(f'tl.fromTo("#{sh["id"]}-card",{{scale:1.1,opacity:0}},{{scale:1,opacity:1,duration:0.7,ease:"expo.out"}},{st:.3f});')
+            a(f'tl.fromTo("#{sh["id"]}-card img",{{scale:1}},{{scale:1.1,duration:{dur:.3f},ease:"none"}},{st:.3f});')
+            continue
         if src == 'aerial':
             L.append(f'<div id="{sh["id"]}" class="clip shot" data-start="{st:.3f}" data-duration="{dur:.3f}" data-track-index="1" style="z-index:{z}">'
                      f'<img class="bgfill" src="assets/photos/aerial_bg.jpg" alt="">'
@@ -209,6 +234,9 @@ def scene_html(s, iris):
         if s.get('chips'):
             T.append('<div class="chips">' + ''.join(f'<span class="chip" id="{sid}-c{j}">{c}</span>' for j, c in enumerate(s['chips'])) + '</div>')
     L.append(f'<div class="txt" id="{sid}-txt" data-layout-allow-caption-zone>' + ''.join(T) + '</div>')
+    if s.get('logo'):
+        L.append(f'<div class="logo" id="{sid}-logo" data-layout-allow-caption-zone><img src="assets/photos/logo.png" alt="Logo Jardins Lisboa"></div>')
+        a(f'tl.fromTo("#{sid}-logo",{{opacity:0,y:20}},{{opacity:1,y:0,duration:0.5,ease:"expo.out"}},0.3);')
     # ---- text motion (entrances vary by scene)
     e = s['enter']; t0 = 0.0 if e == 'hook' else 0.12
     if e != 'hook':
@@ -262,12 +290,13 @@ def scene_html(s, iris):
         a(f'tl.fromTo("#{sid}-stage",{{x:340}},{{x:0,duration:0.22,ease:"expo.out"}},0);')
     if prev_out == 'swap':
         a(f'tl.fromTo("#{sid}-stage",{{opacity:0}},{{opacity:1,duration:0.15,ease:"power2.out"}},0);')
-    body = f'<div class="stage" id="{sid}-stage">' + ''.join(x for x in L if 'class="shade"' not in x and 'class="txt"' not in x and 'class="gl"' not in x and 'class="flood"' not in x) + '</div>' + \
-        ''.join(x for x in L if 'class="shade"' in x or 'class="txt"' in x or 'class="gl"' in x or 'class="flood"' in x)
+    body = f'<div class="stage" id="{sid}-stage">' + ''.join(x for x in L if 'class="shade"' not in x and 'class="txt"' not in x and 'class="logo"' not in x and 'class="gl"' not in x and 'class="flood"' not in x) + '</div>' + \
+        ''.join(x for x in L if 'class="shade"' in x or 'class="txt"' in x or 'class="logo"' in x or 'class="gl"' in x or 'class="flood"' in x)
     return wrap(sid, d, body, '\n    '.join(JS), holo_first)
 CSS = f'''
     #root {{ position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }}
-    .shade {{ z-index:10; }} .txt {{ z-index:11; }} .gl {{ z-index:12; }} .flood {{ z-index:13; }}
+    .shade {{ z-index:10; }} .txt {{ z-index:11; }} .logo {{ z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); }} .logo img {{ width:100%; height:100%; object-fit:contain; display:block; }}
+    .plc {{ position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid {GOLD}; outline-offset:6px; }} .plc img {{ width:100%; height:100%; object-fit:cover; display:block; }} .gl {{ z-index:12; }} .flood {{ z-index:13; }}
     .stage {{ position:absolute; inset:0; z-index:0; }}
     .holo {{ position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }}
     .shot {{ position:absolute; inset:0; overflow:hidden; }}

@@ -1,7 +1,8 @@
 <template>
   <style>
     #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
-    .shade { z-index:10; } .txt { z-index:11; } .gl { z-index:12; } .flood { z-index:13; }
+    .shade { z-index:10; } .txt { z-index:11; } .logo { z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); } .logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .plc { position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; } .plc img { width:100%; height:100%; object-fit:cover; display:block; } .gl { z-index:12; } .flood { z-index:13; }
     .stage { position:absolute; inset:0; z-index:0; }
     .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
     .shot { position:absolute; inset:0; overflow:hidden; }
@@ -32,21 +33,21 @@
 
   </style>
   <div id="root" data-composition-id="s15" data-width="1080" data-height="1920">
-    <div class="stage" id="s15-stage"><div id="s15-0" class="clip shot" data-start="0.000" data-duration="2.167" data-track-index="1" style="z-index:1"><div class="kbw" id="s15-0-kbw"><div class="kb" id="s15-0-kb" style="width:1080px"><img src="assets/photos/int_09.jpg" alt=""></div></div></div><div id="s15-1" class="clip shot" data-start="1.567" data-duration="2.800" data-track-index="1" style="z-index:2"><div class="kbw" id="s15-1-kbw"><div class="kb" id="s15-1-kb" style="width:1080px"><img src="assets/photos/s2b_03.jpg" alt=""></div></div></div></div><div id="s15-shade" class="shade"></div><div class="txt" id="s15-txt" data-layout-allow-caption-zone><div class="kick" id="s15-k"><i id="s15-kl"></i><span>SUÍTE 2</span></div><h1 class="title" id="s15-t"><span class="w" id="s15-w0">Com</span> <span class="w" id="s15-w1"><em>armários</em></span></h1><p class="sub" id="s15-s">Banheiro com banheira</p></div>
+    <div class="stage" id="s15-stage"><video id="s15-0" class="clip holo" muted playsinline src="assets/holo/s15-0.mp4" data-start="0.000" data-duration="2.700" data-track-index="1" style="z-index:1"></video></div><div id="s15-shade" class="shade"></div><div class="txt" id="s15-txt" data-layout-allow-caption-zone><div class="kick" id="s15-k"><i id="s15-kl"></i><span>PISO SUPERIOR</span></div><h1 class="title" id="s15-t"><span class="w" id="s15-w0"><em>3</em></span> <span class="w" id="s15-w1">suítes</span> <span class="w" id="s15-w2">+</span> <span class="w" id="s15-w3">home</span> <span class="w" id="s15-w4">office</span></h1><p class="sub" id="s15-s">Todas as suítes com banheiro</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s15-0-kb",{scale:1.0,x:0},{scale:1.09,x:-30,duration:2.167,ease:"sine.inOut"},0.000);
-    tl.fromTo("#s15-1-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.800,ease:"sine.inOut"},1.567);
-    tl.fromTo("#s15-1",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},1.567);
     tl.fromTo("#s15-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
     tl.fromTo("#s15-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
-    tl.fromTo("#s15-w0",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.320);
-    tl.fromTo("#s15-w1",{color:"rgba(255,255,255,0.22)"},{color:"#ffffff",duration:0.2,ease:"power2.out"},0.410);
+    tl.fromTo("#s15-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.320);
+    tl.fromTo("#s15-w1",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.400);
+    tl.fromTo("#s15-w2",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.480);
+    tl.fromTo("#s15-w3",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.560);
+    tl.fromTo("#s15-w4",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.640);
     tl.fromTo("#s15-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
-    tl.to("#s15-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},4.167);
-    tl.to("#s15-stage",{x:-340,duration:0.15,ease:"power3.in"},4.217);
-    tl.fromTo("#s15-stage",{x:340},{x:0,duration:0.22,ease:"expo.out"},0);
+    tl.to("#s15-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},2.500);
+    tl.to("#s15-stage",{opacity:0,duration:0.15,ease:"power2.in"},2.550);
+    tl.fromTo("#s15-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s15"] = tl;
   </script>
 </template>

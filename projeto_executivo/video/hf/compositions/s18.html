@@ -1,7 +1,8 @@
 <template>
   <style>
     #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
-    .shade { z-index:10; } .txt { z-index:11; } .gl { z-index:12; } .flood { z-index:13; }
+    .shade { z-index:10; } .txt { z-index:11; } .logo { z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); } .logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .plc { position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; } .plc img { width:100%; height:100%; object-fit:cover; display:block; } .gl { z-index:12; } .flood { z-index:13; }
     .stage { position:absolute; inset:0; z-index:0; }
     .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
     .shot { position:absolute; inset:0; overflow:hidden; }
@@ -30,49 +31,25 @@
     .gl i { position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }
     .flood { position:absolute; inset:0; background:#192A24; }
 
-    .endbg { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; }
-    .endtint { position:absolute; inset:0; background:rgba(25,42,36,0.8); }
-    .end { position:absolute; left:120px; top:320px; width:660px; display:flex; flex-direction:column; gap:10px; }
-    .ek { color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.18em; }
-    .et { color:#fff; font:700 76px/1.05 "Playfair Display"; margin:6px 0 10px; }
-    .ed { color:#F5F0E8; font:500 30px/1.3 "Montserrat"; margin:0; }
-    .price { display:flex; align-items:baseline; gap:14px; margin-top:26px; transform-origin:0 70%; }
-    .price b { color:#D5C09B; font:700 124px/1 "Playfair Display"; }
-    .price span { color:#fff; font:500 40px "Montserrat"; }
-    .ef { color:#fff; font:700 46px "Montserrat"; margin:24px 0 0; }
-    .ec { color:#F5F0E8; font:500 30px/1.3 "Montserrat"; margin:0; }
-    .ec em { display:block; color:#D5C09B; font-style:normal; }
-    .cta { margin-top:40px; width:660px; height:108px; display:flex; align-items:center; justify-content:center; background:#D5C09B; color:#192A24; font:700 38px "Montserrat"; letter-spacing:0.08em; border-radius:6px; }
-
   </style>
   <div id="root" data-composition-id="s18" data-width="1080" data-height="1920">
-    <img class="endbg" src="assets/photos/end_bg.jpg" alt="">
-    <div class="endtint"></div>
-    <div class="end" id="s18-end">
-      <div class="ek" id="s18-k">JARDINS LISBOA · GOIÂNIA</div>
-      <h1 class="et" id="s18-t"><span class="w" id="s18-w0">Casa</span> <span class="w" id="s18-w1">pronta</span> <span class="w" id="s18-w2">para</span> <span class="w" id="s18-w3">morar</span></h1>
-      <p class="ed" id="s18-d1">290 m² construídos · 400 m² de terreno</p>
-      <p class="ed" id="s18-d2">3 suítes · piscina · área gourmet</p>
-      <div class="price" id="s18-p"><b>R$ 8.000</b><span>/mês</span></div>
-      <p class="ef" id="s18-f1">Sem fiador</p>
-      <p class="ec" id="s18-f2">Opção de caução de 2 aluguéis <em>(R$ 16.000,00)</em></p>
-      <div class="cta" id="s18-cta">AGENDE SUA VISITA</div>
-    </div>
+    <div class="stage" id="s18-stage"><video id="s18-0" class="clip holo" muted playsinline src="assets/holo/s18-0.mp4" data-start="0.000" data-duration="1.633" data-track-index="1" style="z-index:1"></video><div id="s18-1" class="clip shot" data-start="1.333" data-duration="2.500" data-track-index="1" style="z-index:2"><div class="kbw" id="s18-1-kbw"><div class="kb" id="s18-1-kb" style="width:1080px"><img src="assets/photos/int_16.jpg" alt=""></div></div></div><div id="s18-2" class="clip shot" data-start="3.233" data-duration="2.767" data-track-index="1" style="z-index:3"><div class="kbw" id="s18-2-kbw"><div class="kb" id="s18-2-kb" style="width:1080px"><img src="assets/photos/int_02.jpg" alt=""></div></div></div><div id="s18-3" class="clip shot" data-start="5.400" data-duration="2.800" data-track-index="1" style="z-index:4"><div class="kbw" id="s18-3-kbw"><div class="kb" id="s18-3-kb" style="width:1080px"><img src="assets/photos/int_01.jpg" alt=""></div></div></div></div><div id="s18-shade" class="shade"></div><div class="txt" id="s18-txt" data-layout-allow-caption-zone><div class="kick" id="s18-k"><i id="s18-kl"></i><span>SUÍTE MASTER</span></div><h1 class="title" id="s18-t"><span class="w" id="s18-w0"><em>Closet</em></span></h1><p class="sub" id="s18-s">Com armários e gaveteiros</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-        tl.fromTo("#s18-k",{opacity:0,x:-20},{opacity:1,x:0,duration:0.5,ease:"expo.out"},0.050);
-    tl.fromTo("#s18-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.533);
-    tl.fromTo("#s18-w1",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.613);
-    tl.fromTo("#s18-w2",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.693);
-    tl.fromTo("#s18-w3",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.773);
-    tl.fromTo("#s18-d1",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"expo.out"},1.100);
-    tl.fromTo("#s18-d2",{opacity:0,y:14},{opacity:1,y:0,duration:0.4,ease:"expo.out"},1.367);
-    tl.fromTo("#s18-p",{opacity:0,scale:1.12,filter:"blur(10px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.5,ease:"expo.out"},2.167);
-    tl.fromTo("#s18-f1",{opacity:0,x:-24},{opacity:1,x:0,duration:0.4,ease:"expo.out"},3.267);
-    tl.fromTo("#s18-f2",{opacity:0,x:-24},{opacity:1,x:0,duration:0.4,ease:"expo.out"},3.533);
-    tl.fromTo("#s18-cta",{opacity:0,scale:0.85},{opacity:1,scale:1,duration:0.5,ease:"back.out(1.5)"},4.367);
-    tl.to("#s18-end",{opacity:0,duration:0.5,ease:"power2.in"},7.083);
+    tl.fromTo("#s18-1-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.500,ease:"sine.inOut"},1.333);
+    tl.fromTo("#s18-1",{clipPath:"circle(0px at 540px 703px)"},{clipPath:"circle(2300px at 540px 703px)",duration:0.3,ease:"power2.in"},1.333);
+    tl.fromTo("#s18-2-kb",{scale:1.0,x:0},{scale:1.09,x:-30,duration:2.767,ease:"sine.inOut"},3.233);
+    tl.fromTo("#s18-2",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},3.233);
+    tl.fromTo("#s18-3-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.800,ease:"sine.inOut"},5.400);
+    tl.fromTo("#s18-3",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},5.400);
+    tl.fromTo("#s18-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
+    tl.fromTo("#s18-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
+    tl.fromTo("#s18-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.320);
+    tl.fromTo("#s18-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
+    tl.to("#s18-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},8.000);
+    tl.to("#s18-stage",{opacity:0,duration:0.15,ease:"power2.in"},8.050);
+    tl.fromTo("#s18-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s18"] = tl;
   </script>
 </template>
