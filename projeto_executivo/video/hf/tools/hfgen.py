@@ -194,7 +194,7 @@ def scene_html(s, iris):
                      f'<div class="aer" id="{sh["id"]}-card"><img src="assets/photos/aerial.jpg" alt="Vista aérea da casa"></div>'
                      f'<div class="aerlab" id="{sh["id"]}-lab">VISTA AÉREA DA CASA</div></div>')
             a(f'tl.fromTo("#{sh["id"]}-card",{{scale:1.12,opacity:0}},{{scale:1,opacity:1,duration:0.6,ease:"expo.out"}},{st:.3f});')
-            a(f'tl.fromTo("#{sh["id"]}-card img",{{scale:1}},{{scale:1.08,duration:{dur:.3f},ease:"none"}},{st:.3f});')
+            a(f'tl.fromTo("#{sh["id"]}-card img",{{scale:1,transformOrigin:"47% 50%"}},{{scale:1.16,duration:{dur:.3f},ease:"sine.inOut"}},{st:.3f});')
             a(f'tl.fromTo("#{sh["id"]}-lab",{{opacity:0}},{{opacity:1,duration:0.3,ease:"power2.out"}},{st + 0.35:.3f});')
             continue
         w, h = pdim(src); land = w / h > 1.2
