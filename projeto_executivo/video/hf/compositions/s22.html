@@ -34,7 +34,7 @@
 
   </style>
   <div id="root" data-composition-id="s22" data-width="1080" data-height="1920">
-    <div class="stage" id="s22-stage"><video id="s22-0" class="clip holo" muted playsinline src="assets/holo/s22-0.mp4" data-start="0.000" data-duration="4.367" data-track-index="1" style="z-index:1"></video></div><div id="s22-shade" class="shade"></div><div class="txt" id="s22-txt" data-layout-allow-caption-zone><div class="kick" id="s22-k"><i id="s22-kl"></i><span>TUDO PRONTO PARA MORAR</span></div><div class="item" id="s22-i0"><b class="tick" id="s22-t0">✓</b><span>3 suítes + home office</span></div><div class="item" id="s22-i1"><b class="tick" id="s22-t1">✓</b><span>Piscina privativa</span></div><div class="item" id="s22-i2"><b class="tick" id="s22-t2">✓</b><span>Varanda gourmet com churrasqueira</span></div><div class="item" id="s22-i3"><b class="tick" id="s22-t3">✓</b><span>Garagem coberta</span></div></div><div class="flood" id="s22-flood"></div>
+    <div class="stage" id="s22-stage"><video id="s22-0" class="clip holo" muted playsinline src="assets/holo/s22-0.mp4" data-start="0.000" data-duration="4.367" data-track-index="1" style="z-index:1"></video></div><div id="s22-shade" class="shade"></div><div class="txt" id="s22-txt" data-layout-allow-caption-zone><div class="kick" id="s22-k"><i id="s22-kl"></i><span>TUDO PRONTO PARA MORAR</span></div><div class="item" id="s22-i0"><b class="tick" id="s22-t0">✓</b><span>3 suítes + home office</span></div><div class="item" id="s22-i1"><b class="tick" id="s22-t1">✓</b><span>Piscina privativa e aquecida</span></div><div class="item" id="s22-i2"><b class="tick" id="s22-t2">✓</b><span>Aquecimento solar de chuveiros e torneiras</span></div><div class="item" id="s22-i3"><b class="tick" id="s22-t3">✓</b><span>Varanda gourmet com churrasqueira</span></div><div class="item" id="s22-i4"><b class="tick" id="s22-t4">✓</b><span>Garagem coberta</span></div></div><div class="flood" id="s22-flood"></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
@@ -48,6 +48,8 @@
     tl.fromTo("#s22-i2 span",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},2.227);
     tl.fromTo("#s22-t3",{scale:0.2,opacity:0},{scale:1,opacity:1,duration:0.4,ease:"back.out(1.6)"},3.000);
     tl.fromTo("#s22-i3 span",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},3.060);
+    tl.fromTo("#s22-t4",{scale:0.2,opacity:0},{scale:1,opacity:1,duration:0.4,ease:"back.out(1.6)"},3.833);
+    tl.fromTo("#s22-i4 span",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},3.893);
     tl.fromTo("#s22-flood",{yPercent:100},{yPercent:0,duration:0.42,ease:"power2.inOut"},3.917);
     tl.fromTo("#s22-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s22"] = tl;

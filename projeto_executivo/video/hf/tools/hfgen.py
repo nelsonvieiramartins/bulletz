@@ -62,7 +62,7 @@ SC = [
  dict(id='s21', k='SUÍTE 2', t='Quarto com *armários*', s='Banheiro com banheira', enter='word',
       shots=[(holo(('S:Suíte 3', 'S:Banho 3'), 'SUÍTE 2'), 4), ('int_09', 4), ('int_14', 4), ('int_17', 4), ('s2b_01', 4), ('s2b_03', 4)], out='swap'),
  dict(id='s22', k='TUDO PRONTO PARA MORAR', t='CHECK', s=None, enter='check',
-      items=['3 suítes + home office', 'Piscina privativa', 'Varanda gourmet com churrasqueira', 'Garagem coberta'],
+      items=['3 suítes + home office', 'Piscina privativa e aquecida', 'Aquecimento solar de chuveiros e torneiras', 'Varanda gourmet com churrasqueira', 'Garagem coberta'],
       shots=[(holo(spin=60), 8)], out='flood'),
  dict(id='s23', t='END', enter='end', shots=[('end', 14)], out='end'),
 ]
