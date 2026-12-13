@@ -1,0 +1,29 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; pointer-events:none; }
+    #br-name { position:absolute; left:120px; top:300px; color:#fff; font:700 40px "Playfair Display"; }
+    #br-city { position:absolute; left:122px; top:352px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.6); }
+    .chip3d, .chipl { position:absolute; right:192px; top:304px; height:52px; padding:0 22px; display:flex; align-items:center; font:700 28px "Montserrat"; letter-spacing:0.12em; border-radius:4px; }
+    .chip3d { border:2px solid #D5C09B; color:#D5C09B; }
+    .chipl { background:#D5C09B; color:#192A24; }
+  </style>
+  <div id="root" data-composition-id="brand" data-width="1080" data-height="1920">
+    <div id="br-name">Jardins Lisboa</div>
+    <div id="br-city">GOIÂNIA · GO</div>
+        <div id="br-c0" class="clip chipl" data-start="0.000" data-duration="13.633" data-track-index="1"><span id="br-c0s">LOCAÇÃO</span></div>
+    <div id="br-c1" class="clip chip3d" data-start="13.633" data-duration="3.267" data-track-index="1"><span id="br-c1s">TOUR 3D</span></div>
+    <div id="br-c2" class="clip chipl" data-start="16.900" data-duration="18.000" data-track-index="1"><span id="br-c2s">LOCAÇÃO</span></div>
+    <div id="br-c3" class="clip chip3d" data-start="34.900" data-duration="2.200" data-track-index="1"><span id="br-c3s">TOUR 3D</span></div>
+    <div id="br-c4" class="clip chipl" data-start="37.100" data-duration="12.000" data-track-index="1"><span id="br-c4s">LOCAÇÃO</span></div>
+    <div id="br-c5" class="clip chip3d" data-start="49.100" data-duration="4.367" data-track-index="1"><span id="br-c5s">TOUR 3D</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#br-c1s",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},13.633);
+    tl.fromTo("#br-c2s",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},16.900);
+    tl.fromTo("#br-c3s",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},34.900);
+    tl.fromTo("#br-c4s",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},37.100);
+    tl.fromTo("#br-c5s",{opacity:0},{opacity:1,duration:0.2,ease:"power2.out"},49.100);
+    window.__timelines["brand"] = tl;
+  </script>
+</template>

@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }
+    .shade { z-index:10; } .txt { z-index:11; }
+    .txt.big { top:880px; height:610px; gap:10px; } .txt.big ~ .logo { top:1525px; } .txt.big .item { font-size:40px; gap:20px; } .txt.big .tick { width:52px; height:52px; font-size:30px; } .txt.big .kick { font-size:32px; } .logo { z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); } .logo img { width:100%; height:100%; object-fit:contain; display:block; }
+    .plc { position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; } .plc img { width:100%; height:100%; object-fit:cover; display:block; } .gl { z-index:12; } .flood { z-index:13; }
+    .stage { position:absolute; inset:0; z-index:0; }
+    .holo { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+    .shot { position:absolute; inset:0; overflow:hidden; }
+    .kbw { position:absolute; inset:0; }
+    .kb { position:absolute; left:0; top:0; height:1920px; transform-origin:50% 45%; }
+    .kb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .bgfill { position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:0.55; }
+    .aer { position:absolute; left:120px; top:420px; width:768px; height:380px; overflow:hidden; outline:5px solid #D5C09B; outline-offset:6px; }
+    .aer img { width:100%; height:100%; object-fit:cover; display:block; }
+    .aerlab { position:absolute; left:120px; top:818px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }
+    .shade { position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(180deg, rgba(25,42,36,0.82) 0px, rgba(25,42,36,0.66) 330px, rgba(25,42,36,0.4) 450px, rgba(25,42,36,0) 600px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }
+    .txt { position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }
+    .kick { display:flex; align-items:center; gap:14px; color:#D5C09B; font:600 28px "Montserrat"; letter-spacing:0.16em; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .kick i { display:block; width:56px; height:4px; background:#D5C09B; transform-origin:0 50%; }
+    .title { color:#fff; font:700 64px/1.04 "Playfair Display"; letter-spacing:-0.01em; margin:0; text-shadow:0 3px 18px rgba(0,0,0,0.45); }
+    .title em { color:#D5C09B; font-style:normal; }
+    .w { display:inline-block; }
+    .sub { color:#F5F0E8; font:500 28px/1.25 "Montserrat"; margin:0; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .chips { display:flex; gap:16px; flex-wrap:wrap; }
+    .chip { display:inline-block; padding:10px 20px; border-radius:40px; background:#D5C09B; color:#192A24; font:700 28px "Montserrat"; }
+    .item { display:flex; align-items:center; gap:18px; color:#fff; font:600 30px "Montserrat"; text-shadow:0 2px 10px rgba(0,0,0,0.5); }
+    .item span { display:block; }
+    .tick { display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; background:#D5C09B; color:#192A24; font:700 24px "Montserrat"; }
+    .gl { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; }
+    .gl i { position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }
+    .flood { position:absolute; inset:0; background:#192A24; }
+
+  </style>
+  <div id="root" data-composition-id="s15" data-width="1080" data-height="1920">
+    <div class="stage" id="s15-stage"><video id="s15-0" class="clip holo" muted playsinline src="assets/holo/s15-0.mp4" data-start="0.000" data-duration="2.200" data-track-index="1" style="z-index:1"></video></div><div id="s15-shade" class="shade"></div><div class="txt" id="s15-txt" data-layout-allow-caption-zone><div class="kick" id="s15-k"><i id="s15-kl"></i><span>PISO SUPERIOR</span></div><h1 class="title" id="s15-t"><span class="w" id="s15-w0"><em>3</em></span> <span class="w" id="s15-w1">suítes</span> <span class="w" id="s15-w2">+</span> <span class="w" id="s15-w3">home</span> <span class="w" id="s15-w4">office</span></h1><p class="sub" id="s15-s">Todas as suítes com banheiro</p></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s15-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
+    tl.fromTo("#s15-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
+    tl.fromTo("#s15-w0",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.320);
+    tl.fromTo("#s15-w1",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.400);
+    tl.fromTo("#s15-w2",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.480);
+    tl.fromTo("#s15-w3",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.560);
+    tl.fromTo("#s15-w4",{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0px)",duration:0.13,ease:"power4.out"},0.640);
+    tl.fromTo("#s15-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
+    tl.to("#s15-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},2.000);
+    tl.to("#s15-stage",{opacity:0,duration:0.15,ease:"power2.in"},2.050);
+    tl.fromTo("#s15-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
+    window.__timelines["s15"] = tl;
+  </script>
+</template>
