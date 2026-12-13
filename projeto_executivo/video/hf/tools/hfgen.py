@@ -366,17 +366,22 @@ def drone_assets(A):
 DRONE_CSS = '''
     .dbg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .dshade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(25,42,36,0.75) 0px, rgba(25,42,36,0.25) 520px, rgba(25,42,36,0.25) 1400px, rgba(25,42,36,0.7) 1920px); }
-    .dbox { position:absolute; overflow:hidden; outline:5px solid GOLDC; outline-offset:6px; box-shadow:0 18px 60px rgba(0,0,0,0.45); }
+    .dbox { position:absolute; left:0; top:640px; width:1080px; height:608px; overflow:hidden; box-shadow:0 18px 60px rgba(0,0,0,0.45); }
+    .dcard { position:absolute; left:120px; top:420px; width:768px; height:380px; outline:5px solid GOLDC; outline-offset:6px; z-index:3; }
     .dbox video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }'''
 def drone_html(s):
     sid = s['id']; d = s['dur']
-    body = (f'<video id="{sid}-bg" class="clip dbg" muted playsinline src="assets/video/drone_bg.mp4" data-start="0" data-duration="{d:.3f}" data-track-index="1"></video>'
+    body = (f'<img class="dbg" src="assets/photos/aerial_bg.jpg" alt="">'
+            f'<video id="{sid}-bg" class="clip dbg" muted playsinline src="assets/video/drone_bg.mp4" data-start="0" data-duration="{d:.3f}" data-track-index="1"></video>'
             f'<div class="dshade"></div>'
+            f'<div class="dcard" id="{sid}-card"></div>'
             f'<div class="dbox" id="{sid}-box"><video id="{sid}-v" class="clip" muted playsinline src="assets/video/drone.mp4" data-start="0" data-duration="{d:.3f}" data-track-index="2"></video></div>')
     js = [
-        # the card the aerial photo sat in opens into a full-width frame
-        f'tl.fromTo("#{sid}-box",{{left:120,top:420,width:768,height:380,outlineColor:"rgba(213,192,155,1)"}},'
-        f'{{left:0,top:640,width:1080,height:608,outlineColor:"rgba(213,192,155,0)",duration:0.75,ease:"expo.inOut"}},0);',
+        # the card the aerial photo sat in opens into a full-width frame: the frame is laid out at its final
+        # size and starts scaled/clipped onto the card (transforms + clip-path only, sub-pixel smooth)
+        f'tl.fromTo("#{sid}-box",{{x:-36,y:-334,scale:0.7111,clipPath:"inset(36.6px 0px 36.6px 0px)"}},'
+        f'{{x:0,y:0,scale:1,clipPath:"inset(0px 0px 0px 0px)",duration:0.75,ease:"expo.inOut"}},0);',
+        f'tl.fromTo("#{sid}-card",{{opacity:1}},{{opacity:0,duration:0.3,ease:"power2.out"}},0);',
         f'tl.fromTo("#{sid}-bg",{{opacity:0}},{{opacity:1,duration:0.5,ease:"power2.out"}},0.1);',
         # slow push-in on the frame while the drone lands
         f'tl.fromTo("#{sid}-v",{{scale:1}},{{scale:1.06,duration:{d - 0.75:.3f},ease:"sine.inOut"}},0.75);',
