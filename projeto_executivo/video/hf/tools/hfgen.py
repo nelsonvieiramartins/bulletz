@@ -23,6 +23,8 @@ SC = [
  dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True, big=True,
       items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Academia completa', 'Quadras de futebol', 'Quadras de tênis e beach tênis', 'Shopping na porta'],
       shots=[('aerial', 10)], out='cut'),
+ # drone descent (client video): grows out of the aerial card, lands on the facade, then the 3D tour starts
+ dict(id='s04b', t='DRONE', enter='drone', shots=[('drone', 8)], out='cut'),
  dict(id='s05', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
       shots=[(holo(spin=40), 8)], out='swap'),
  # ---------- piso inferior
@@ -73,13 +75,18 @@ for s in SC:
         cur += nb
     b = cur; s['b1'] = b; s['dur'] = bt(b) - s['t0']
 TOTAL = bt(b); NBEATS = b
+# hologram angle runs on film time minus the drone insert, so cached hologram frames stay valid
+_after = False
+for s in SC:
+    for sh in s['sh']: sh['phi_t0'] = sh['gt0'] - (bt(8) if _after else 0.0)
+    if s['id'] == 's04b': _after = True
 for s in SC:
     for i, sh in enumerate(s['sh']):
         sh['id'] = f"{s['id']}-{i}"
 def is_holo(sh): return isinstance(sh['src'], tuple)
 def holo_kw(sh, tl):
     p = sh['src'][1]; d = sh['gt1'] - sh['gt0']; e = lambda x: 1 - (1 - min(1, max(0, x))) ** 3
-    return dict(phi_deg=18 + 1.0 * (sh['gt0'] + tl) + p['spin'] * tl / d, focus=p['focus'],
+    return dict(phi_deg=18 + 1.0 * (sh['phi_t0'] + tl) + p['spin'] * tl / d, focus=p['focus'],
                 k=e(tl / 0.9) if p['focus'] else 0.0, scan=(tl * 0.8) % 1.0, label=p['label'],
                 yoff=YOFF, half0=HALF0, kmax=0.5)
 # ---------------- assets ----------------
@@ -99,7 +106,7 @@ def assets():
     A = PRJ + '/assets'
     for d in ('photos', 'holo', 'audio'): os.makedirs(f'{A}/{d}', exist_ok=True)
     # photos: real files, resized to 1920 px on the long side (no grading)
-    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end', 'placa')} | {'fach_03'})
+    names = sorted({sh['src'] for s in SC for sh in s['sh'] if isinstance(sh['src'], str) and sh['src'] not in ('aerial', 'end', 'placa', 'drone')} | {'fach_03'})
     for n in names:
         im = cv2.imread(f'photos/{n}.jpg'); h, w = im.shape[:2]; s = min(1.0, 2160 / max(h, w))
         cv2.imwrite(f'{A}/photos/{n}.jpg', cv2.resize(im, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
@@ -137,10 +144,9 @@ def assets():
                                 f"{A}/holo/{sh['id']}.mp4"], check=True)
     json.dump(iris, open(f'{A}/holo/iris.json', 'w'))
     # music: original 110 BPM track cut to the film's bar count
-    # music: CC0 'Romantic Inspiration' (freepd, via SoundSafari CC0 corpus) fitted to the film length
-    src = f'{A}/audio/opcoes/romantic_inspiration.mp3'
-    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', f'atempo={dur / TOTAL:.6f},afade=t=in:d=0.4', '-ar', '48000', '-ac', '2', f'{A}/audio/music.wav'], check=True)
+    # music: client track 'Lines of Sight' from 0:20, beat-locked to the film (tools/music_los.py)
+    subprocess.run(['python3', '-I', f'{PRJ}/tools/music_los.py', f'{TOTAL:.3f}', f'{A}/audio/music.wav'], check=True)
+    drone_assets(A)
     # whoosh / pop takes (pitch variants so repeats do not sound identical)
     sfx = PRJ + '/.media/audio/sfx'
     for name, src, rate in [('whoosh_a', 'sfx_003', 1.0), ('whoosh_b', 'sfx_003', 0.86), ('whoosh_c', 'sfx_003', 1.14),
@@ -167,6 +173,7 @@ def scene_html(s, iris):
     sid = s['id']; d = s['dur']; L = []; JS = []
     a = JS.append
     if s['t'] == 'END': return end_html(s)
+    if s['t'] == 'DRONE': return drone_html(s)
     # ---- shots
     for i, sh in enumerate(s['sh']):
         z = i + 1; st = sh['t0']; en = sh['t1']
@@ -329,9 +336,9 @@ CSS = f'''
     .gl i {{ position:absolute; left:0; width:1080px; background:linear-gradient(90deg,#00e5ff,#ff3df0); opacity:0; }}
     .flood {{ position:absolute; inset:0; background:{GREEN}; }}
 '''
-def wrap(sid, d, body, js, holo_first=False):
+def wrap(sid, d, body, js, holo_first=False, css_extra=''):
     return f'''<template>
-  <style>{CSS}
+  <style>{CSS}{css_extra}
   </style>
   <div id="root" data-composition-id="{sid}" data-width="{W}" data-height="{H}">
     {body}
@@ -343,6 +350,38 @@ def wrap(sid, d, body, js, holo_first=False):
   </script>
 </template>
 '''
+DRONE_SRC = '/root/.claude/uploads/b79036a3-d7a4-585a-90dc-9eeeb74e3db5/70a5cc01-gemini_generated_video.mp4'
+def drone_assets(A):
+    # speed ramp: the 10 s descent plays in one scene, fastest up high and easing onto the facade
+    # (source time v from out time u, both 0..1: v = 1.4u - 0.4u^2, i.e. ~3.2x at the start, ~1.4x at the end)
+    sc = [s_ for s_ in SC if s_['t'] == 'DRONE'][0]; D = sc['dur']
+    os.makedirs(f'{A}/video', exist_ok=True)
+    src = f'{A}/video/drone_src.mp4'
+    if not os.path.exists(src): shutil.copy(DRONE_SRC, src)
+    S = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
+    ramp = f"setpts='(1.4-sqrt(max(0\\,1.96-1.6*T/{S:.4f})))/0.8*{D:.4f}/TB',fps={FPS},trim=duration={D:.4f}"
+    enc = ['-an', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-g', '15']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'{ramp},scale=1280:720,unsharp=5:5:0.4'] + enc + [f'{A}/video/drone.mp4'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', f'{ramp},scale=-2:1920,crop=1080:1920,gblur=sigma=36,eq=brightness=-0.06'] + enc + [f'{A}/video/drone_bg.mp4'], check=True)
+DRONE_CSS = '''
+    .dbg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .dshade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(25,42,36,0.75) 0px, rgba(25,42,36,0.25) 520px, rgba(25,42,36,0.25) 1400px, rgba(25,42,36,0.7) 1920px); }
+    .dbox { position:absolute; overflow:hidden; outline:5px solid GOLDC; outline-offset:6px; box-shadow:0 18px 60px rgba(0,0,0,0.45); }
+    .dbox video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }'''
+def drone_html(s):
+    sid = s['id']; d = s['dur']
+    body = (f'<video id="{sid}-bg" class="clip dbg" muted playsinline src="assets/video/drone_bg.mp4" data-start="0" data-duration="{d:.3f}" data-track-index="1"></video>'
+            f'<div class="dshade"></div>'
+            f'<div class="dbox" id="{sid}-box"><video id="{sid}-v" class="clip" muted playsinline src="assets/video/drone.mp4" data-start="0" data-duration="{d:.3f}" data-track-index="2"></video></div>')
+    js = [
+        # the card the aerial photo sat in opens into a full-width frame
+        f'tl.fromTo("#{sid}-box",{{left:120,top:420,width:768,height:380,outlineColor:"rgba(213,192,155,1)"}},'
+        f'{{left:0,top:640,width:1080,height:608,outlineColor:"rgba(213,192,155,0)",duration:0.75,ease:"expo.inOut"}},0);',
+        f'tl.fromTo("#{sid}-bg",{{opacity:0}},{{opacity:1,duration:0.5,ease:"power2.out"}},0.1);',
+        # slow push-in on the frame while the drone lands
+        f'tl.fromTo("#{sid}-v",{{scale:1}},{{scale:1.06,duration:{d - 0.75:.3f},ease:"sine.inOut"}},0.75);',
+    ]
+    return wrap(sid, d, body, '\n    '.join(js), css_extra=DRONE_CSS.replace('GOLDC', GOLD))
 def end_html(s):
     sid = s['id']; d = s['dur']; JS = []; a = JS.append
     rel = lambda k: bt(s['b0'] + k) - s['t0']
@@ -441,6 +480,7 @@ def sfx_plan():
             if i and not is_holo(sh) and not is_holo(s['sh'][i - 1]):
                 ev.append((wh[wi % 3], T0 + sh['t0'], 0.065, 0.45)); wi += 1
         if s['enter'] == 'glitch': ev.append(('glitch', T0, 0.095, 0.5))
+        if s['enter'] == 'drone': ev.append(('whoosh_b', T0 + 0.05, 0.065, 0.5))
         for j in range(len(s.get('chips', []))):
             ev.append((pp[pi % 2], bt(s['b0'] + 2 + j * 1.5), 0.11, 0.7)); pi += 1
         if s['t'] == 'CHECK':
