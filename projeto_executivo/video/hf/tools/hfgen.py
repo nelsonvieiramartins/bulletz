@@ -29,7 +29,7 @@ SC = [
  dict(id='s06', k='PISO INFERIOR', t='Garagem *coberta*', s='Entrada em pedra portuguesa', enter='word',
       shots=[(holo(('T:Garagem', 'T:Entrada'), 'GARAGEM'), 4), ('int_19', 5), ('fach_01', 5)], out='swap'),
  dict(id='s07', k='PISO INFERIOR', t='Sala ampla e *integrada*', s='Pé-direito duplo · luz natural', enter='ink',
-      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada'), 'SALA'), 4), ('int_18', 5), ('int_15', 4)], out='swap'),
+      shots=[(holo(('T:Sala', 'T:Hall', 'T:Escada', 'T:Lavabo'), 'SALA'), 4), ('int_18', 5), ('int_15', 4), ('jantar_01', 5), ('lavabo_01', 4)], out='swap'),
  dict(id='s08', k='PISO INFERIOR', t='Cozinha com armários *completos*', s='Ilha em granito', enter='line',
       shots=[(holo(('T:Cozinha',), 'COZINHA'), 4), ('coz_02', 4), ('coz_01', 4), ('coz_03', 4)], out='swap'),
  dict(id='s09', k='PISO INFERIOR', t='Varanda *gourmet*', s='Com churrasqueira', enter='word',
@@ -137,7 +137,10 @@ def assets():
                                 f"{A}/holo/{sh['id']}.mp4"], check=True)
     json.dump(iris, open(f'{A}/holo/iris.json', 'w'))
     # music: original 110 BPM track cut to the film's bar count
-    subprocess.run(['python3', '-I', 'music.py', f'{TOTAL:.3f}', f'{A}/audio/music.wav'], check=True)
+    # music: CC0 'Romantic Inspiration' (freepd, via SoundSafari CC0 corpus) fitted to the film length
+    src = f'{A}/audio/opcoes/romantic_inspiration.mp3'
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', f'atempo={dur / TOTAL:.6f},afade=t=in:d=0.4', '-ar', '48000', '-ac', '2', f'{A}/audio/music.wav'], check=True)
     # whoosh / pop takes (pitch variants so repeats do not sound identical)
     sfx = PRJ + '/.media/audio/sfx'
     for name, src, rate in [('whoosh_a', 'sfx_003', 1.0), ('whoosh_b', 'sfx_003', 0.86), ('whoosh_c', 'sfx_003', 1.14),
