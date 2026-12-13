@@ -21,7 +21,7 @@ SC = [
  dict(id='s03', k='CONDOMÍNIO FECHADO', t='Jardins *Lisboa*', s='Condomínio da FGR em Goiânia', enter='ink', logo=True,
       shots=[('placa', 6)], out='swap'),
  dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True, big=True,
-      items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Acesso pela GO-040'],
+      items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Academia completa', 'Quadras de futebol', 'Quadras de tênis e beach tênis', 'Shopping na porta'],
       shots=[('aerial', 10)], out='cut'),
  dict(id='s05', k='TOUR 3D DA CASA', t='COUNTER', s='290 m² construídos', enter='glitch',
       shots=[(holo(spin=40), 8)], out='swap'),
@@ -245,7 +245,7 @@ def scene_html(s, iris):
     tt = t0 + 0.2
     if s['t'] == 'CHECK':
         for j in range(len(s['items'])):
-            at = bt(s['b0'] + 1 + j * 1.5) - s['t0']
+            at = bt(s['b0'] + (0.6 + j * 1.05 if len(s['items']) > 6 else 1 + j * 1.5)) - s['t0']
             a(f'tl.fromTo("#{sid}-t{j}",{{scale:0.2,opacity:0}},{{scale:1,opacity:1,duration:0.4,ease:"back.out(1.6)"}},{at:.3f});')
             a(f'tl.fromTo("#{sid}-i{j} span",{{opacity:0,filter:"blur(6px)"}},{{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"}},{at + 0.06:.3f});')
     elif s['t'] == 'COUNTER':
@@ -296,7 +296,7 @@ def scene_html(s, iris):
 CSS = f'''
     #root {{ position:absolute; inset:0; overflow:hidden; background:#04101a; font-family:"Montserrat"; }}
     .shade {{ z-index:10; }} .txt {{ z-index:11; }}
-    .txt.big {{ top:1000px; height:460px; gap:14px; }} .txt.big ~ .logo {{ top:1500px; }} .txt.big .item {{ font-size:42px; gap:22px; }} .txt.big .tick {{ width:56px; height:56px; font-size:32px; }} .txt.big .kick {{ font-size:32px; }} .logo {{ z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); }} .logo img {{ width:100%; height:100%; object-fit:contain; display:block; }}
+    .txt.big {{ top:880px; height:610px; gap:10px; }} .txt.big ~ .logo {{ top:1525px; }} .txt.big .item {{ font-size:40px; gap:20px; }} .txt.big .tick {{ width:52px; height:52px; font-size:30px; }} .txt.big .kick {{ font-size:32px; }} .logo {{ z-index:11; position:absolute; left:120px; top:1672px; width:150px; height:148px; background:#fff; border-radius:14px; padding:6px; box-sizing:border-box; box-shadow:0 6px 24px rgba(0,0,0,0.35); }} .logo img {{ width:100%; height:100%; object-fit:contain; display:block; }}
     .plc {{ position:absolute; left:220px; top:430px; width:640px; height:880px; overflow:hidden; outline:5px solid {GOLD}; outline-offset:6px; }} .plc img {{ width:100%; height:100%; object-fit:cover; display:block; }} .gl {{ z-index:12; }} .flood {{ z-index:13; }}
     .stage {{ position:absolute; inset:0; z-index:0; }}
     .holo {{ position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }}
@@ -305,9 +305,9 @@ CSS = f'''
     .kb {{ position:absolute; left:0; top:0; height:1920px; transform-origin:50% 45%; }}
     .kb img {{ width:100%; height:100%; object-fit:cover; display:block; }}
     .bgfill {{ position:absolute; inset:0; width:1080px; height:1920px; object-fit:cover; opacity:0.55; }}
-    .aer {{ position:absolute; left:120px; top:440px; width:768px; height:486px; overflow:hidden; outline:5px solid {GOLD}; outline-offset:6px; }}
+    .aer {{ position:absolute; left:120px; top:420px; width:768px; height:380px; overflow:hidden; outline:5px solid {GOLD}; outline-offset:6px; }}
     .aer img {{ width:100%; height:100%; object-fit:cover; display:block; }}
-    .aerlab {{ position:absolute; left:120px; top:950px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
+    .aerlab {{ position:absolute; left:120px; top:818px; color:#fff; font:600 28px "Montserrat"; letter-spacing:0.18em; }}
     .shade {{ position:absolute; inset:0; pointer-events:none;
       background: linear-gradient(180deg, rgba(25,42,36,0.82) 0px, rgba(25,42,36,0.66) 330px, rgba(25,42,36,0.4) 450px, rgba(25,42,36,0) 600px, rgba(25,42,36,0) 1290px, rgba(25,42,36,0.62) 1430px, rgba(25,42,36,0.62) 1640px, rgba(25,42,36,0.3) 1800px, rgba(25,42,36,0.15) 1920px); }}
     .txt {{ position:absolute; left:120px; top:1340px; width:780px; height:300px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; }}
@@ -442,7 +442,7 @@ def sfx_plan():
             ev.append((pp[pi % 2], bt(s['b0'] + 2 + j * 1.5), 0.11, 0.7)); pi += 1
         if s['t'] == 'CHECK':
             for j in range(len(s['items'])):
-                ev.append((pp[pi % 2], bt(s['b0'] + 1 + j * 1.5), 0.11, 0.55)); pi += 1
+                ev.append((pp[pi % 2], bt(s['b0'] + (0.6 + j * 1.05 if len(s['items']) > 6 else 1 + j * 1.5)), 0.11, 0.55)); pi += 1
         if s['t'] == 'END':
             tp = bt(s['b0'] + 4)
             ev.append(('riser', tp, 10.03, 0.35)); ev.append(('impact', tp, 0.045, 0.85))
