@@ -21,7 +21,7 @@ SC = [
  dict(id='s03', k='CONDOMÍNIO FECHADO', t='Jardins *Lisboa*', s='Condomínio da FGR em Goiânia', enter='ink', logo=True,
       shots=[('placa', 6)], out='swap'),
  dict(id='s04', k='VANTAGENS DO CONDOMÍNIO', t='CHECK', s=None, enter='check', logo=True, big=True,
-      items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Piscina coletiva', 'Áreas verdes e convivência', 'Academia completa', 'Quadras de futebol', 'Quadras de tênis e beach tênis', 'Shopping na porta'],
+      items=['Segurança 24 horas', 'Lago para pesca esportiva', 'Áreas verdes e convivência', 'Academia completa', 'Quadras de futebol', 'Quadras de tênis e beach tênis', 'Shopping na porta'],
       shots=[('aerial', 10)], out='cut'),
  # drone descent (client video): grows out of the aerial card, lands on the facade, then the 3D tour starts
  dict(id='s04b', t='DRONE', enter='drone', shots=[('drone', 8)], out='cut'),
@@ -399,7 +399,7 @@ def end_html(s):
       <p class="ed" id="{sid}-d2">3 suítes · piscina · área gourmet</p>
       <div class="price" id="{sid}-p"><b>R$ 8.000</b><span>/mês</span></div>
       <p class="ef" id="{sid}-f1">Sem fiador</p>
-      <p class="ec" id="{sid}-f2">Opção de caução de 2 aluguéis <em>(R$ 16.000,00)</em></p>
+      <p class="ec" id="{sid}-f2">Opção de caução de 3 aluguéis <em>(R$ 24.000,00)</em></p>
       <div class="cta" id="{sid}-cta">AGENDE SUA VISITA</div>
     </div>'''
     a(f'tl.fromTo("#{sid}-k",{{opacity:0,x:-20}},{{opacity:1,x:0,duration:0.5,ease:"expo.out"}},{rel(0) + 0.05:.3f});')
