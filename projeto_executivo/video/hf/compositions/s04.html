@@ -39,7 +39,7 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s04-0-card",{scale:1.12,opacity:0},{scale:1,opacity:1,duration:0.6,ease:"expo.out"},0.000);
-    tl.fromTo("#s04-0-card img",{scale:1},{scale:1.08,duration:5.467,ease:"none"},0.000);
+    tl.fromTo("#s04-0-card img",{scale:1,transformOrigin:"47% 50%"},{scale:1.16,duration:5.467,ease:"sine.inOut"},0.000);
     tl.fromTo("#s04-0-lab",{opacity:0},{opacity:1,duration:0.3,ease:"power2.out"},0.350);
     tl.fromTo("#s04-logo",{opacity:0,y:20},{opacity:1,y:0,duration:0.5,ease:"expo.out"},0.3);
     tl.fromTo("#s04-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);

@@ -34,22 +34,22 @@
 
   </style>
   <div id="root" data-composition-id="s08" data-width="1080" data-height="1920">
-    <div class="stage" id="s08-stage"><video id="s08-0" class="clip holo" muted playsinline src="assets/holo/s08-0.mp4" data-start="0.000" data-duration="2.167" data-track-index="1" style="z-index:1"></video><div id="s08-1" class="clip shot" data-start="1.867" data-duration="2.467" data-track-index="1" style="z-index:2"><div class="kbw" id="s08-1-kbw"><div class="kb" id="s08-1-kb" style="width:1080px"><img src="assets/photos/coz_02.jpg" alt=""></div></div></div><div id="s08-2" class="clip shot" data-start="3.733" data-duration="2.800" data-track-index="1" style="z-index:3"><div class="kbw" id="s08-2-kbw"><div class="kb" id="s08-2-kb" style="width:1080px"><img src="assets/photos/coz_01.jpg" alt=""></div></div></div><div id="s08-3" class="clip shot" data-start="5.933" data-duration="2.767" data-track-index="1" style="z-index:4"><div class="kbw" id="s08-3-kbw"><div class="kb" id="s08-3-kb" style="width:1080px"><img src="assets/photos/coz_03.jpg" alt=""></div></div></div></div><div id="s08-shade" class="shade"></div><div class="txt" id="s08-txt" data-layout-allow-caption-zone><div class="kick" id="s08-k"><i id="s08-kl"></i><span>PISO INFERIOR</span></div><h1 class="title" id="s08-t"><span class="w" id="s08-w0">Cozinha</span> <span class="w" id="s08-w1">com</span> <span class="w" id="s08-w2">armários</span> <span class="w" id="s08-w3"><em>completos</em></span></h1><p class="sub" id="s08-s">Ilha em granito</p></div>
+    <div class="stage" id="s08-stage"><video id="s08-0" class="clip holo" muted playsinline src="assets/holo/s08-0.mp4" data-start="0.000" data-duration="2.167" data-track-index="1" style="z-index:1"></video><div id="s08-1" class="clip shot" data-start="1.867" data-duration="2.500" data-track-index="1" style="z-index:2"><div class="kbw" id="s08-1-kbw"><div class="kb" id="s08-1-kb" style="width:1080px"><img src="assets/photos/coz_02.jpg" alt=""></div></div></div><div id="s08-2" class="clip shot" data-start="3.767" data-duration="2.767" data-track-index="1" style="z-index:3"><div class="kbw" id="s08-2-kbw"><div class="kb" id="s08-2-kb" style="width:1080px"><img src="assets/photos/coz_01.jpg" alt=""></div></div></div><div id="s08-3" class="clip shot" data-start="5.933" data-duration="2.800" data-track-index="1" style="z-index:4"><div class="kbw" id="s08-3-kbw"><div class="kb" id="s08-3-kb" style="width:1080px"><img src="assets/photos/coz_03.jpg" alt=""></div></div></div></div><div id="s08-shade" class="shade"></div><div class="txt" id="s08-txt" data-layout-allow-caption-zone><div class="kick" id="s08-k"><i id="s08-kl"></i><span>PISO INFERIOR</span></div><h1 class="title" id="s08-t"><span class="w" id="s08-w0">Cozinha</span> <span class="w" id="s08-w1">com</span> <span class="w" id="s08-w2">armários</span> <span class="w" id="s08-w3"><em>completos</em></span></h1><p class="sub" id="s08-s">Ilha em granito</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s08-1-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.467,ease:"sine.inOut"},1.867);
+    tl.fromTo("#s08-1-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.500,ease:"sine.inOut"},1.867);
     tl.fromTo("#s08-1",{clipPath:"circle(0px at 540px 703px)"},{clipPath:"circle(2300px at 540px 703px)",duration:0.3,ease:"power2.in"},1.867);
-    tl.fromTo("#s08-2-kb",{scale:1.0,x:0},{scale:1.09,x:-30,duration:2.800,ease:"sine.inOut"},3.733);
-    tl.fromTo("#s08-2",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},3.733);
-    tl.fromTo("#s08-3-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.767,ease:"sine.inOut"},5.933);
+    tl.fromTo("#s08-2-kb",{scale:1.0,x:0},{scale:1.09,x:-30,duration:2.767,ease:"sine.inOut"},3.767);
+    tl.fromTo("#s08-2",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},3.767);
+    tl.fromTo("#s08-3-kb",{scale:1.09,x:0},{scale:1.0,x:30,duration:2.800,ease:"sine.inOut"},5.933);
     tl.fromTo("#s08-3",{opacity:0},{opacity:1,duration:0.6,ease:"sine.inOut"},5.933);
     tl.fromTo("#s08-kl",{scaleX:0},{scaleX:1,duration:0.4,ease:"expo.out"},0.120);
     tl.fromTo("#s08-k span",{opacity:0,x:-14},{opacity:1,x:0,duration:0.35,ease:"expo.out"},0.170);
     tl.fromTo("#s08-t",{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0px)",duration:0.18,ease:"power4.out"},0.320);
     tl.fromTo("#s08-s",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"expo.out"},0.670);
-    tl.to("#s08-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},8.500);
-    tl.to("#s08-stage",{opacity:0,duration:0.15,ease:"power2.in"},8.550);
+    tl.to("#s08-txt",{opacity:0,filter:"blur(6px)",duration:0.16,ease:"power2.in"},8.533);
+    tl.to("#s08-stage",{opacity:0,duration:0.15,ease:"power2.in"},8.583);
     tl.fromTo("#s08-stage",{opacity:0},{opacity:1,duration:0.15,ease:"power2.out"},0);
     window.__timelines["s08"] = tl;
   </script>
